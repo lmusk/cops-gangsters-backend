@@ -1,60 +1,96 @@
 const socketio = require('socket.io');
+import { Socket } from "socket.io";
 import {
     saveUserBetHis,
     createNewGameRound,
     updateGameRound
 } from "./controllers/bettingCtrl";
+import ConfigModel from "./models/Config";
 
 const fetchBettingData = () => ({});
-export default (server: any) => {
+export default async (server: any) => {
 
-    const io = socketio(server);
+    const io = socketio(server, {
+        cors: { origin: "*", methods: ["GET", "POST"] }
+    });
+
     let users: any = [];
-    let bettingStatus: Boolean = true;
+
+    const timeData = await ConfigModel.findOne({});
+    const betting_interval = timeData?.betting_interval || 0;
+    const delay_interval = timeData?.delay_interval || 0;
+
+    let flowedTime: number;
+    let wallet_addresses: any = {};
+    let can_bet: Boolean = true;
     let startTime: any = new Date();
     let currentTime: any = new Date();
     let roundUpdateStatus: Boolean = true;
 
-    io.on('connect', (socket: any) => {
-        socket.on('betting_start', async (data: any) => {
-            const { wallet, choice, betting_amount } = data;
-            users.push({ ...data });
-            saveUserBetHis(data);
-            socket.emit('betting_status', { users, bettingStatus, startTime })
-            socket.broadcast.emit('betting_status', { users, bettingStatus, startTime });
+    io.on('connect', (socket: Socket) => {
+
+        socket.on("join_bet_room", () => {
+            flowedTime = Number(new Date()) - Number(startTime);
+            socket.emit("bet_status", { users, flowedTime, can_bet })
         })
+
+        socket.on('place_bet', async (data: any) => {
+            if (can_bet) {
+                const { user_name, wallet_address, choice, bet_amount } = data;
+                // if (!wallet_addresses[wallet_address]) {
+                wallet_addresses[wallet_address] = user_name;
+                users.push({
+                    user_name, choice, bet_amount
+                })
+                // saveUserBetHis(data);
+                betStatusEmit();
+                // }
+            }
+        })
+
     })
+
+    const delay = (ms: number) => new Promise((resolve: any) => setTimeout(resolve, ms));
+    const betStatusEmit = () => {
+        flowedTime = Number(new Date()) - Number(startTime);
+        io.emit('bet_status', { users, can_bet, flowedTime })
+    }
+
+    const errorEmit = (error: any) => {
+        io.emit('error', error)
+    }
+
     const GameStart = async () => {
-        console.log('   -> Betting game was started now.');
-        console.log('Game Start time: ', new Date().getSeconds())
+
         createNewGameRound();
         roundUpdateStatus = true;
-        bettingStatus = true;
+        can_bet = true;
         startTime = new Date();
 
-        console.log(1, ".   I have transformed users that he may bet.")
-        // io.emit('betting_status', { users, bettingStatus, startTime })
-        while (currentTime - startTime < 30000) {
-            currentTime = new Date();
-        }
+        betStatusEmit();
+        await delay(betting_interval);
 
         startTime = new Date();
-        bettingStatus = false;
-        console.log(2, ".   I have transformed users that he cant't bet because it's time to calculate result.")
-        console.log('Game Waiting time: ', new Date().getSeconds())
-        // io.emit('betting_status', { users, bettingStatus, startTime });
-        while (currentTime - startTime < 5000) {
+        can_bet = false;
+        betStatusEmit();
+
+        while (currentTime - startTime < delay_interval) {
             if (roundUpdateStatus) {
                 // const bettingData = await fetchBettingData();
-                const bettingData = {};
-                await updateGameRound(bettingData);
-                // console.log('I have update game around with game result.');
+                const bettingData = {
+                    winner: 1
+                };
+                // await updateGameRound(bettingData);
+
             }
             currentTime = new Date();
             roundUpdateStatus = false;
         };
-        console.log("   <-  Game was finished now.")
+
+        io.emit("bet_result", { winner: 1 });
+
         users.splice(0, users.length);
+        wallet_addresses = {};
         GameStart();
     };
 

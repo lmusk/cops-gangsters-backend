@@ -1,24 +1,29 @@
-const isEmpty = (data: any) => {
-    if (data === null || data === undefined) return true; // Check for null or undefined
-    if (Array.isArray(data)) return data.length === 0; // Check for empty array
-    if (typeof data === 'object') return Object.keys(data).length === 0; // Check for empty object
-    return data === ''; // Check for empty string
-};
+import {
+  isEmpty,
+  isValidEmail,
+  isValidURL,
+  isValidString,
+  isValidNumber,
+  isValidObject,
+  isArray
+} from './root';
 
-const isValidEmail = (email: any) => {
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailPattern.test(email);
-};
-const isValidString = (str: any) => typeof str === 'string' && str.trim().length > 0;
-const isValidNumber = (num: any) => typeof num === 'number' && !isNaN(num);
-const isValidURL = (url: any) => {
-    const urlPattern = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([\/\w .-]*)*\/?$/;
-    return urlPattern.test(url);
-};
-const isArray = (arr: any) => Array.isArray(arr);
-const isValidObject = (obj: any) => {
-    return typeof obj === 'object' && obj !== null && !Array.isArray(obj);
-};
+export const registerValidator = (data: any) => {
+  const {
+    username,
+    email,
+    phone_num,
+    wallet_address
+  } = data;
 
+  if (isEmpty(wallet_address)) return { isValid: false, errorMsg: 'Wallet Address is required.' };
+  if (!isValidString(wallet_address)) return { isValid: false, errorMsg: 'Wallet Address must be charactor.' };
+  if (isEmpty(email)) return { isValid: false, errorMsg: 'Invalid is required.' };
+  if (!isValidEmail(email)) return { isValid: false, errorMsg: 'Invalid email.' };
+  if (isEmpty(username)) return { isValid: false, errorMsg: 'User name is required.' };
+  if (!isValidString(username)) return { isValid: false, errorMsg: 'User name must be charactor.' };
+  if (isEmpty(phone_num)) return { isValid: false, errorMsg: 'Phone number is required.' };
+  if (!isValidString(phone_num)) return { isValid: false, errorMsg: 'Phone number must be Number.' };
 
-export { isEmpty, isValidEmail, isValidURL, isValidString, isValidNumber, isValidObject, isArray };
+  return { isValid: true };
+} 

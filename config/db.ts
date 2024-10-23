@@ -1,12 +1,23 @@
 import mongoose from 'mongoose';
+import { betting_interval, delay_interval } from './config'
+import ConfigMdl from '../models/Config'
 
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URI!, {});
     console.log('MongoDB Connected...');
+    
+    const existConfigData = await ConfigMdl.findOne({});
+    
+    if (!existConfigData) {
+      await ConfigMdl.create({
+        betting_interval: betting_interval,
+        delay_interval: delay_interval
+      })
+    }
   } catch (err: any) {
-    console.error(err?.message);
-    process.exit(1);
+    // console.error(err?.message);
+    // process.exit(1);
   }
 };
 
