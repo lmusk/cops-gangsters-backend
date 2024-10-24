@@ -21,7 +21,6 @@ export const saveUserBetHis = async (data: any) => {
     if (!isValidString(data.user_name)) data.user_name = 'No valid user name';
     if (!isValidNumber(data.bet_amount)) data.bet_amount = 0;
     if (data.choice) data.choice = true; else data.choice = false;
-    console.log(data, 'data')
     try {
         GameRound.findOne({}).sort({ createdAt: -1 }).then(round => {
             HistoryMdl.findOne({ bet_round: round?._id }).then(isBetted => {

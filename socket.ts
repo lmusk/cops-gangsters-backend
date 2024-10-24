@@ -6,8 +6,10 @@ import {
     updateGameRound
 } from "./controllers/bettingCtrl";
 import ConfigModel from "./models/Config";
+import HistoryModel from "./models/History";
 
-const fetchBettingData = () => ({});
+let jackpotAmount = 0;
+
 export default async (server: any) => {
 
     const io = socketio(server, {
@@ -28,7 +30,7 @@ export default async (server: any) => {
     let roundUpdateStatus: Boolean = true;
 
     io.on('connect', (socket: Socket) => {
-
+        console.log("Connected ", socket.id);
         socket.on("join_bet_room", () => {
             flowedTime = Number(new Date()) - Number(startTime);
             socket.emit("bet_status", { users, flowedTime, can_bet })
@@ -37,14 +39,30 @@ export default async (server: any) => {
         socket.on('place_bet', async (data: any) => {
             if (can_bet) {
                 const { user_name, wallet_address, choice, bet_amount } = data;
-                // if (!wallet_addresses[wallet_address]) {
-                wallet_addresses[wallet_address] = user_name;
-                users.push({
-                    user_name, choice, bet_amount
-                })
-                // saveUserBetHis(data);
-                betStatusEmit();
-                // }
+                if (!wallet_addresses[wallet_address]) {
+                    jackpotAmount += bet_amount;
+                    wallet_addresses[wallet_address] = user_name;
+                    users.push({
+                        user_name, choice, bet_amount
+                    })
+                    saveUserBetHis(data);
+                    betStatusEmit();
+                }
+            }
+        })
+
+        socket.on('place_bet_tg', async (data: any) => {
+            if (can_bet) {
+                const { user_name, wallet_address, choice, bet_amount } = data;
+                if (!wallet_addresses[wallet_address]) {
+                    jackpotAmount += bet_amount;
+                    wallet_addresses[wallet_address] = user_name;
+                    users.push({
+                        user_name, choice, bet_amount
+                    })
+                    saveUserBetHis(data);
+                    betStatusEmit();
+                }
             }
         })
 
@@ -53,7 +71,7 @@ export default async (server: any) => {
     const delay = (ms: number) => new Promise((resolve: any) => setTimeout(resolve, ms));
     const betStatusEmit = () => {
         flowedTime = Number(new Date()) - Number(startTime);
-        io.emit('bet_status', { users, can_bet, flowedTime })
+        io.emit('bet_status', { users, can_bet, flowedTime, jackpotAmount })
     }
 
     const errorEmit = (error: any) => {
@@ -96,3 +114,22 @@ export default async (server: any) => {
 
     GameStart();
 }
+
+setInterval(async () => {
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+
+    const randomHistory = await HistoryModel.aggregate([
+        // Match documents from the past week
+        {
+            $match: {
+                createdAt: { $gte: oneWeekAgo }
+            }
+        },
+        // Sample one random document
+        {
+            $sample: { size: 1 }
+        }
+    ]);
+    jackpotAmount = 0;
+}, 60 * 1000)

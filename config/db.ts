@@ -6,9 +6,9 @@ const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URI!, {});
     console.log('MongoDB Connected...');
-    
+
     const existConfigData = await ConfigMdl.findOne({});
-    
+
     if (!existConfigData) {
       await ConfigMdl.create({
         betting_interval: betting_interval,
