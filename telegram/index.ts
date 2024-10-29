@@ -3,6 +3,7 @@ import TelegramBot from "node-telegram-bot-api";
 import TelegramUserModel from "../models/TelegramUser";
 import { isValidSolanaAddress } from "../utils";
 import UserModel from "../models/User";
+import { Airdrop } from "../blockchain/airdrop";
 
 export const Bot = async (bot: TelegramBot) => {
     bot.on('new_chat_members', async (msg) => {
@@ -27,7 +28,9 @@ export const Bot = async (bot: TelegramBot) => {
             if (valiedWallet) {
                 const wallet = await TelegramUserModel.findOne({ username: msg.from?.username });
                 if (!wallet?.walletaddress) {
+                    if (!msg.text) return;
                     const result = await TelegramUserModel.updateOne({ username: msg.from?.username }, { walletaddress: msg.text });
+                    await Airdrop(msg.text);
                     bot.sendMessage(chatId, "Success! 🎉 Your wallet address has been validated, and your airdrop tokens have been sent. Check your wallet to see your rewards!");
                 } else {
                     bot.sendMessage(chatId, "You already airdrop token!");
@@ -41,7 +44,7 @@ export const Bot = async (bot: TelegramBot) => {
     bot.onText(/\/start/, (msg) => {
         const chatId = msg.chat.id;
         const miniAppImageUrl = 'https://static1.cbrimages.com/wordpress/wp-content/uploads/2019/01/anime-featured-3-1.jpg';
-        const miniAppLink = 'https://bceb-188-43-136-43.ngrok-free.app';
+        const miniAppLink = 'https://fbc6-188-43-136-43.ngrok-free.app';
         const description = `Welcome to our Mini App! 🎉\n\nDiscover exciting features by visiting our app below.`;
 
         const options = {

@@ -1,0 +1,160 @@
+{
+  "version": "0.1.0",
+  "name": "sol_gaming",
+  "instructions": [
+      {
+          "name": "createAccount",
+          "accounts": [
+              {
+                  "name": "creator",
+                  "isMut": true,
+                  "isSigner": true
+              },
+              {
+                  "name": "pda",
+                  "isMut": false,
+                  "isSigner": false
+              },
+              {
+                  "name": "token",
+                  "isMut": false,
+                  "isSigner": false
+              },
+              {
+                  "name": "tokenForPda",
+                  "isMut": true,
+                  "isSigner": true
+              },
+              {
+                  "name": "tokenProgram",
+                  "isMut": false,
+                  "isSigner": false
+              },
+              {
+                  "name": "systemProgram",
+                  "isMut": false,
+                  "isSigner": false
+              }
+          ],
+          "args": []
+      },
+      {
+          "name": "placeBet",
+          "accounts": [
+              {
+                  "name": "player",
+                  "isMut": false,
+                  "isSigner": true
+              },
+              {
+                  "name": "pda",
+                  "isMut": false,
+                  "isSigner": false
+              },
+              {
+                  "name": "token",
+                  "isMut": false,
+                  "isSigner": false
+              },
+              {
+                  "name": "tokenForPlayer",
+                  "isMut": true,
+                  "isSigner": false
+              },
+              {
+                  "name": "tokenForAdmin",
+                  "isMut": true,
+                  "isSigner": false
+              },
+              {
+                  "name": "tokenProgram",
+                  "isMut": false,
+                  "isSigner": false
+              }
+          ],
+          "args": [
+              {
+                  "name": "roundId",
+                  "type": "u64"
+              },
+              {
+                  "name": "tokenAmount",
+                  "type": "u64"
+              }
+          ]
+      },
+      {
+          "name": "winner",
+          "accounts": [
+              {
+                  "name": "player",
+                  "isMut": false,
+                  "isSigner": true
+              },
+              {
+                  "name": "clock",
+                  "isMut": false,
+                  "isSigner": false
+              }
+          ],
+          "args": [
+              {
+                  "name": "roundId",
+                  "type": "u64"
+              }
+          ]
+      },
+      {
+          "name": "payout",
+          "accounts": [
+              {
+                  "name": "player",
+                  "isMut": false,
+                  "isSigner": true
+              },
+              {
+                  "name": "pda",
+                  "isMut": false,
+                  "isSigner": false
+              },
+              {
+                  "name": "token",
+                  "isMut": false,
+                  "isSigner": false
+              },
+              {
+                  "name": "tokenForPlayer",
+                  "isMut": true,
+                  "isSigner": false
+              },
+              {
+                  "name": "tokenForAdmin",
+                  "isMut": true,
+                  "isSigner": false
+              },
+              {
+                  "name": "tokenProgram",
+                  "isMut": false,
+                  "isSigner": false
+              }
+          ],
+          "args": [
+              {
+                  "name": "roundId",
+                  "type": "u64"
+              },
+              {
+                  "name": "tokenAmount",
+                  "type": "u64"
+              }
+          ]
+      }
+  ],
+  "errors": [
+      {
+          "code": 6000,
+          "name": "ZeroTradingTokens",
+          "msg": "Given token amount zero"
+      }
+  ]
+}

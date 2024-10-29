@@ -1,0 +1,49 @@
+import { Keypair, LAMPORTS_PER_SOL, PublicKey, TransactionInstruction, TransactionMessage, VersionedTransaction } from "@solana/web3.js";
+import { connection, admin_wallet_address, admin_payer, PROGRAM_ID, getPDAAdress, getAdminTokenAccountAddress, getTokenAddress, tokenMintAddress } from ".";
+import { Program, AnchorProvider, BN, Wallet, Idl } from "@coral-xyz/anchor";
+
+import IDL from "./idl.json";
+import { TOKEN_PROGRAM_ID, getAssociatedTokenAddress } from "@solana/spl-token";
+import { IUser } from "../models/User";
+
+export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: number) => {
+    const { wallet_address } = user;
+    try {
+        const wallet = new Wallet(admin_payer);
+        const provider = new AnchorProvider(connection, wallet, {
+            commitment: "processed",
+        });
+        const program = new Program(IDL as Idl, PROGRAM_ID, provider);
+        const pda = await getPDAAdress();
+        const tokenForPlayer = await getAssociatedTokenAddress(
+            tokenMintAddress,
+            new PublicKey(wallet_address)
+        );
+        const payoutIxn = await program.methods
+            .payout(new BN(roundId), new BN(tokenAmount * LAMPORTS_PER_SOL))
+            .accounts({
+                player: wallet_address,
+                pda,
+                token: tokenMintAddress,
+                tokenForPlayer,
+                tokenForAdmin: new PublicKey("44mPcXPiruSTvm6v5Wkq7Z5pxjRiWJLRqXw5mBV557vi"),
+                tokenProgram: TOKEN_PROGRAM_ID
+            })
+            .instruction();
+
+        const instructions: TransactionInstruction[] = [payoutIxn];
+        let blockhash = await connection.getLatestBlockhash();
+        let message = new TransactionMessage({
+            payerKey: wallet.publicKey,
+            recentBlockhash: blockhash.blockhash,
+            instructions,
+        }).compileToV0Message();
+        let transaction = new VersionedTransaction(message);
+        let signedTxn = await wallet.signTransaction(transaction);
+        let tx = await connection.sendTransaction(signedTxn, {
+            skipPreflight: true,
+        });
+    } catch (error: any) {
+        console.log("Payout To Winner:", error.message);
+    }
+}

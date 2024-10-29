@@ -65,19 +65,37 @@ const authController = {
             const userExist = await User.findOne({ username });
             if (userExist) res.status(400).json({ msg: 'User Already Exist' });
             else {
-                const { publicKey, secretKey } = createSolanaWallet();
+                const { publicKey, secretKey } = await createSolanaWallet();
                 await User.create({
                     username,
                     phone_num,
                     email,
                     wallet_address: publicKey,
-                    secret_address: secretKey
+                    secret_address: secretKey,
                 });
                 res.send({ wallet_address: publicKey, message: 'User created successfully.' });
             }
         } catch (error) {
             console.log("Register Error:", error);
             res.status(500).send({ message: "Interval Server Error" });
+        }
+    },
+    updateProfile: async (req: Request, res: Response) => {
+        try {
+            const { username, phone_num, email, facebook, instagram, twitter } = req.body;
+            if (username === "" || !username) res.status(400).send({ message: "UserName is required" });
+            if (email !== "" && !isValidEmail(email)) res.status(400).send({ message: "Email validation Error" });
+            await User.updateOne({ username }, {
+                email,
+                phone_num,
+                facebook,
+                instagram,
+                twitter
+            })
+            res.status(200).json({ message: "Updated Successfully" });
+        } catch (error: any) {
+            console.log("Update Profile Error:", error.message);
+            res.status(500).json({ messasge: "Interval Server Error." });
         }
     }
 }

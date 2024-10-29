@@ -6,6 +6,10 @@ export interface IUser extends Document {
   wallet_address: string
   secret_address: string
   phone_num: string
+  facebook: string
+  twitter: string
+  instagram: string
+  telegram: string
   createdAt: Date
 }
 
@@ -15,6 +19,9 @@ const userSchema: Schema = new Schema<IUser>({
   username: { type: String, required: true },
   wallet_address: { type: String, required: true },
   secret_address: { type: String },
+  facebook: { type: String },
+  instagram: { type: String },
+  twitter: { type: String },
   createdAt: { type: Date, default: Date.now }
 });
 

@@ -7,8 +7,22 @@ import {
 } from "./controllers/bettingCtrl";
 import ConfigModel from "./models/Config";
 import HistoryModel from "./models/History";
+import { PlaceBetToContract } from "./blockchain/placebet";
+import UserModel from "./models/User";
+import { CheckWinnerInContract } from "./blockchain/checkResult";
+import { PayoutToWinner } from "./blockchain/payoutToWinner";
 
 let jackpotAmount = 0;
+let roundId: number = 0;
+let flowedTime: number;
+let wallet_addresses: any = {};
+let roundPool: number = 0;
+let copsAmount: number = 0;
+let gangAmount: number = 0;
+
+let can_bet: Boolean = true;
+let startTime: any = new Date();
+let roundUpdateStatus: Boolean = true;
 
 export default async (server: any) => {
 
@@ -20,14 +34,6 @@ export default async (server: any) => {
 
     const timeData = await ConfigModel.findOne({});
     const betting_interval = timeData?.betting_interval || 0;
-    const delay_interval = timeData?.delay_interval || 0;
-
-    let flowedTime: number;
-    let wallet_addresses: any = {};
-    let can_bet: Boolean = true;
-    let startTime: any = new Date();
-    let currentTime: any = new Date();
-    let roundUpdateStatus: Boolean = true;
 
     io.on('connect', (socket: Socket) => {
         console.log("Connected ", socket.id);
@@ -37,32 +43,53 @@ export default async (server: any) => {
         })
 
         socket.on('place_bet', async (data: any) => {
-            if (can_bet) {
-                const { user_name, wallet_address, choice, bet_amount } = data;
-                if (!wallet_addresses[wallet_address]) {
-                    jackpotAmount += bet_amount;
-                    wallet_addresses[wallet_address] = user_name;
-                    users.push({
-                        user_name, choice, bet_amount
-                    })
-                    saveUserBetHis(data);
-                    betStatusEmit();
+            try {
+                if (can_bet) {
+                    const { user_name, wallet_address, choice, bet_amount } = data;
+                    if (!wallet_addresses[wallet_address]) {
+                        jackpotAmount += bet_amount;
+                        wallet_addresses[wallet_address] = user_name;
+                        users.push({
+                            user_name, choice, bet_amount
+                        })
+                        saveUserBetHis(data);
+                        betStatusEmit();
+                    }
+                } else {
+                    socket.emit("error", { message: "Bet round was finish. Please wait until start the next round!" });
                 }
+            } catch (error: any) {
+                console.log("Place Bet Error:", error.message);
             }
         })
 
         socket.on('place_bet_tg', async (data: any) => {
             if (can_bet) {
                 const { user_name, wallet_address, choice, bet_amount } = data;
-                if (!wallet_addresses[wallet_address]) {
-                    jackpotAmount += bet_amount;
-                    wallet_addresses[wallet_address] = user_name;
-                    users.push({
-                        user_name, choice, bet_amount
-                    })
-                    saveUserBetHis(data);
-                    betStatusEmit();
+                const user = await UserModel.findOne({ username: user_name });
+                if (!user) {
+                    socket.emit("error", { message: "User does not exist!" });
+                } else {
+                    if (!wallet_addresses[wallet_address]) {
+                        const betState = await PlaceBetToContract(user, roundId, bet_amount);
+                        if (betState.status) {
+                            roundPool += bet_amount;
+                            if (choice) copsAmount += bet_amount;
+                            else gangAmount += bet_amount;
+                            jackpotAmount += bet_amount;
+                            wallet_addresses[wallet_address] = user_name;
+                            users.push({
+                                user_name, choice, bet_amount
+                            });
+                            saveUserBetHis(data);
+                            betStatusEmit();
+                        } else {
+                            socket.emit('error', { message: betState.message });
+                        }
+                    }
                 }
+            } else {
+                socket.emit("error", { message: "Bet round was finish. Please wait until start the next round!" });
             }
         })
 
@@ -74,12 +101,11 @@ export default async (server: any) => {
         io.emit('bet_status', { users, can_bet, flowedTime, jackpotAmount })
     }
 
-    const errorEmit = (error: any) => {
-        io.emit('error', error)
-    }
-
     const GameStart = async () => {
-
+        roundId++;
+        roundPool = 0;
+        copsAmount = 0;
+        gangAmount = 0;
         createNewGameRound();
         roundUpdateStatus = true;
         can_bet = true;
@@ -91,21 +117,18 @@ export default async (server: any) => {
         startTime = new Date();
         can_bet = false;
         betStatusEmit();
-
-        while (currentTime - startTime < delay_interval) {
-            if (roundUpdateStatus) {
-                // const bettingData = await fetchBettingData();
-                const bettingData = {
-                    winner: 1
-                };
-                // await updateGameRound(bettingData);
-
+        const gameResult = await CheckWinnerInContract(roundId);
+        console.log(gameResult);
+        for (let user of users) {
+            const userInfo = await UserModel.findOne({ username: user.user_name });
+            if (!userInfo) return;
+            if (gameResult === user.choice) {
+                let winAmount = roundPool * 0.95 / copsAmount * user.bet_amount;
+                await PayoutToWinner(userInfo, roundId, winAmount);
             }
-            currentTime = new Date();
-            roundUpdateStatus = false;
-        };
+        }
 
-        io.emit("bet_result", { winner: 1 });
+        io.emit("bet_result", { winner: gameResult });
 
         users.splice(0, users.length);
         wallet_addresses = {};
@@ -120,16 +143,19 @@ setInterval(async () => {
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
     const randomHistory = await HistoryModel.aggregate([
-        // Match documents from the past week
         {
             $match: {
                 createdAt: { $gte: oneWeekAgo }
             }
         },
-        // Sample one random document
         {
             $sample: { size: 1 }
         }
     ]);
+
+    if (randomHistory) {
+        await PayoutToWinner(randomHistory[0], roundId, jackpotAmount);
+
+    }
     jackpotAmount = 0;
-}, 60 * 1000)
+}, 7 * 24 * 60 * 60 * 1000);

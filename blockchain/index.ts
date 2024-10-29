@@ -1,26 +1,190 @@
-// import * as web3 from "@solana/web3.js";
-const { PublicKey } = require('@solana/web3.js');
-// import * as splToken from "@solana/spl-token";
-import { Keypair } from "@solana/web3.js";
+import dotenv from 'dotenv';
+import {
+    Connection,
+    Keypair,
+    PublicKey,
+    clusterApiUrl,
+    TransactionMessage,
+    TransactionInstruction,
+    VersionedTransaction,
+    LAMPORTS_PER_SOL,
+} from "@solana/web3.js";
 import bs58 from 'bs58';
-const WALLET_SECRET_KEY = new Uint8Array([
-    37, 21, 197, 185, 105, 201, 212, 148, 164, 108, 251, 159, 174, 252, 43, 246,
-    225, 156, 38, 203, 99, 42, 244, 73, 252, 143, 34, 239, 15, 222, 217, 91, 132,
-    167, 105, 60, 17, 211, 120, 243, 197, 99, 113, 34, 76, 127, 190, 18, 91, 246,
-    121, 93, 189, 55, 165, 129, 196, 104, 25, 157, 209, 168, 165, 149,
-]);
-const PROGRAM_ID = new PublicKey("7jU55vBtmj3gESGpRw2tnQnFQNmtBTTM7wVzCVEEh7F");
+import IDL from "./idl.json";
+import { TOKEN_PROGRAM_ID, getAssociatedTokenAddress, getOrCreateAssociatedTokenAccount } from '@solana/spl-token';
+import { AnchorProvider, BN, Idl, Program, Wallet, web3 } from '@coral-xyz/anchor';
+import { Airdrop } from './airdrop';
 
-console.log(PROGRAM_ID);
+dotenv.config();
 
-// const connection = new Connection(clusterApiUrl('devnet'), 'confirmed');
-// const tokenMintAddress = new PublicKey('E5uo7xSficqgn4QXf4NV8V4c53Zv2DCReyssH5pTyYF8');
+export const connection: Connection = new Connection(clusterApiUrl('devnet'), 'confirmed');
+export const PROGRAM_ID: PublicKey = new PublicKey(`${process.env.PROGRAM_ID}`);
+export const admin_wallet_address: string = `${process.env.PUBLIC_KEY}`;
+export const admin_secret_address: string = `${process.env.PRIVATE_KEY}`;
+export const admin_payer: Keypair = Keypair.fromSecretKey(bs58.decode(admin_secret_address));
+export const tokenMintAddress = new PublicKey(`${process.env.TOKEN_MINT_ADDRESS}`);
 
-// const senderKeypair = Keypair.fromSecretKey(Uint8Array.from("3iF4Ju5MygFTAdAkZJ2RzGt5uCGT94PbgsF8qgn6BEtiQEwFGMHMk23zqPdzP6Cs3n3HYfcAwQmHAWmstKyAp8ET"));
+export const getTokenAddress = async (address: PublicKey) => {
+    const tokenAddress = await getOrCreateAssociatedTokenAccount(
+        connection,
+        admin_payer,
+        tokenMintAddress,
+        address
+    );
 
+    return tokenAddress;
+}
 
-const keypair = Keypair.fromSecretKey(
-    bs58.decode(
-        `${process.env.PRIVATE_KEY}`,
-    ),
-);
+export const getAdminTokenAccountAddress = async () => {
+    const adminTokenAccountAddress = await getAssociatedTokenAddress(tokenMintAddress, creator);
+    return adminTokenAccountAddress;
+}
+
+const creator = admin_payer.publicKey;
+
+export const getPDAAdress = async () => {
+    const [pda] = await PublicKey.findProgramAddress(
+        [Buffer.from("pool"), tokenMintAddress.toBuffer()],
+        PROGRAM_ID
+    );
+
+    return pda;
+}
+
+async function callCreateAccount() {
+    try {
+        const wallet = new Wallet(admin_payer);
+
+        const provider = new AnchorProvider(connection, wallet, {
+            commitment: "processed",
+        });
+        const program = new Program(IDL as Idl, PROGRAM_ID, provider);
+        const pda = await getPDAAdress();
+
+        const tokenForPda = Keypair.generate();
+
+        const createAccountsIxn = await program.methods
+            .createAccount()
+            .accounts({
+                creator: admin_payer.publicKey,
+                pda: pda,
+                token: tokenMintAddress,
+                tokenForPda: tokenForPda.publicKey,
+                tokenProgram: TOKEN_PROGRAM_ID
+            })
+            .signers([tokenForPda])
+            .instruction();
+
+        const instructions: TransactionInstruction[] = [createAccountsIxn];
+        const { blockhash } = await connection.getLatestBlockhash();
+        const message = new TransactionMessage({
+            payerKey: wallet.publicKey,
+            recentBlockhash: blockhash,
+            instructions,
+        }).compileToV0Message();
+
+        const transaction = new VersionedTransaction(message);
+        transaction.sign([tokenForPda]);
+
+        const signedTxn = await wallet.signTransaction(transaction);
+        const tx = await connection.sendTransaction(signedTxn, {
+            skipPreflight: true,
+        });
+
+    } catch (error: any) {
+        console.log("Call Create Account:", error.message);
+    }
+}
+
+async function TestCase() {
+    await Airdrop('Dg1MUfxBRAQgLZmB1TKey4JgNYNDWDVAf1XzXuhZQzjC');
+    const pda = await getPDAAdress();
+    // await Airdrop();
+
+    try {
+        const testPrivateKey = '2xae5HP8uMvBXP27XvyYWhiiiXNejTTw3YMcWmgLTrG8fmcH1tfp6ErAuhJ92TmzDr8yPM8xczDBqjQ3WimZDnMp';
+        const testPubKey = 'Dg1MUfxBRAQgLZmB1TKey4JgNYNDWDVAf1XzXuhZQzjC';
+        const player_payer: Keypair = Keypair.fromSecretKey(bs58.decode(testPrivateKey));
+        const wallet = new Wallet(player_payer);
+        const pdaPubkey = '44mPcXPiruSTvm6v5Wkq7Z5pxjRiWJLRqXw5mBV557vi'
+        const provider = new AnchorProvider(connection, wallet, {
+            commitment: "processed",
+        });
+        const pda = await getPDAAdress();
+        const program = new Program(IDL as Idl, PROGRAM_ID, provider);
+
+        const tokenForPlayer = await getAssociatedTokenAddress(
+            tokenMintAddress,
+            new PublicKey(testPubKey)
+        );
+
+        const placeBetIxn = await program.methods
+            .placeBet(new BN(1), new BN(1 * LAMPORTS_PER_SOL))
+            .accounts({
+                player: player_payer.publicKey,
+                pda,
+                token: tokenMintAddress,
+                tokenForPlayer,
+                tokenForAdmin: new PublicKey("44mPcXPiruSTvm6v5Wkq7Z5pxjRiWJLRqXw5mBV557vi"),
+                tokenProgram: TOKEN_PROGRAM_ID
+            })
+            .instruction();
+
+        const instructions: TransactionInstruction[] = [placeBetIxn];
+        let blockhash = await connection.getLatestBlockhash();
+        let message = new TransactionMessage({
+            payerKey: wallet.publicKey,
+            recentBlockhash: blockhash.blockhash,
+            instructions,
+        }).compileToV0Message();
+
+        let transaction = new VersionedTransaction(message);
+        let signedTxn = await wallet.signTransaction(transaction);
+        let tx = await connection.sendTransaction(signedTxn, {
+            skipPreflight: true,
+        });
+
+        const checkResultIxn = await program.methods
+            .winner(new BN(1))
+            .accounts({
+                player: player_payer.publicKey,
+                clock: web3.SYSVAR_CLOCK_PUBKEY
+            })
+            .instruction();
+
+        const resultInstructions: TransactionInstruction[] = [checkResultIxn];
+        blockhash = await connection.getLatestBlockhash();
+        message = new TransactionMessage({
+            payerKey: wallet.publicKey,
+            recentBlockhash: blockhash.blockhash,
+            instructions: resultInstructions,
+        }).compileToV0Message();
+
+        transaction = new VersionedTransaction(message);
+        signedTxn = await wallet.signTransaction(transaction);
+        tx = await connection.sendTransaction(signedTxn, {
+            skipPreflight: true,
+        });
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        const transactionDetails = await connection.getParsedTransaction(tx, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 });
+        if (transactionDetails?.meta?.logMessages) {
+            for (const log of transactionDetails.meta.logMessages) {
+                if (log.includes("CheckWinner:")) {
+
+                    // Extract the winner result from log using regular expression
+                    const matched = log.match(/winner=(\d+)/);
+                    if (matched) {
+                        const winnerResult = parseInt(matched[1], 10);
+                        console.log("Winner Result:", winnerResult);
+                    }
+                }
+            }
+        }
+    } catch (error: any) {
+        console.log("Testing Place Bet Error:", error);
+    }
+}
+
+// TestCase();
+
+// callCreateAccount();
