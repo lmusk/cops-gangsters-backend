@@ -19,6 +19,7 @@ export const CheckWinnerInContract = async (roundId: number) => {
             .instruction();
 
         const resultInstructions: TransactionInstruction[] = [checkResultIxn];
+        console.log(connection);
         const blockhash = await connection.getLatestBlockhash();
         const message = new TransactionMessage({
             payerKey: wallet.publicKey,
