@@ -1,5 +1,5 @@
 const socketio = require('socket.io');
-import { Socket } from "socket.io";
+import { Socket, Server } from "socket.io";
 import {
     saveUserBetHis,
     createNewGameRound,
@@ -26,7 +26,8 @@ let roundUpdateStatus: Boolean = true;
 
 export default async (server: any) => {
 
-    const io = socketio(server, {
+    const io = new Server(server, {
+        path: '/api',
         cors: { origin: "*", methods: ["GET", "POST"] }
     });
 
@@ -117,7 +118,10 @@ export default async (server: any) => {
         startTime = new Date();
         can_bet = false;
         betStatusEmit();
-        const gameResult = await CheckWinnerInContract(roundId);
+        let gameResult = await CheckWinnerInContract(roundId);
+        if(gameResult === undefined){
+            gameResult = Math.random() < 0.5 ? 0 : 1;
+        }
         for (let user of users) {
             const userInfo = await UserModel.findOne({ username: user.user_name });
             if (!userInfo) return;
