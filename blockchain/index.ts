@@ -17,7 +17,7 @@ import { Airdrop } from './airdrop';
 
 dotenv.config();
 
-export const connection: Connection = new Connection(clusterApiUrl('devnet'), 'confirmed');
+export const connection: Connection = new Connection('https://api.devnet.solana.com', 'confirmed');
 export const PROGRAM_ID: PublicKey = new PublicKey(`${process.env.PROGRAM_ID}`);
 export const admin_wallet_address: string = `${process.env.PUBLIC_KEY}`;
 export const admin_secret_address: string = `${process.env.PRIVATE_KEY}`;
