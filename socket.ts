@@ -118,7 +118,6 @@ export default async (server: any) => {
         can_bet = false;
         betStatusEmit();
         const gameResult = await CheckWinnerInContract(roundId);
-        console.log(gameResult);
         for (let user of users) {
             const userInfo = await UserModel.findOne({ username: user.user_name });
             if (!userInfo) return;
