@@ -9,8 +9,9 @@ export const CheckWinnerInContract = async (roundId: number) => {
         const provider = new AnchorProvider(connection, wallet, {
             commitment: "processed",
         });
-        console.log(provider);
+        console.log("Getting Program Here");
         const program = new Program(IDL as Idl, PROGRAM_ID, provider);
+        console.log("Make Transaction for Winner");
         const checkResultIxn = await program.methods
             .winner(new BN(roundId))
             .accounts({
@@ -18,7 +19,7 @@ export const CheckWinnerInContract = async (roundId: number) => {
                 clock: web3.SYSVAR_CLOCK_PUBKEY
             })
             .instruction();
-
+        console.log("Add to Transaction");
         const resultInstructions: TransactionInstruction[] = [checkResultIxn];
         console.log(connection);
         const blockhash = await connection.getLatestBlockhash();
