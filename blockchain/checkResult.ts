@@ -9,6 +9,7 @@ export const CheckWinnerInContract = async (roundId: number) => {
         const provider = new AnchorProvider(connection, wallet, {
             commitment: "processed",
         });
+        console.log(provider);
         const program = new Program(IDL as Idl, PROGRAM_ID, provider);
         const checkResultIxn = await program.methods
             .winner(new BN(roundId))
