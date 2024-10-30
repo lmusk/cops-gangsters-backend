@@ -26,8 +26,7 @@ let roundUpdateStatus: Boolean = true;
 
 export default async (server: any) => {
 
-    const io = new Server(server, {
-        path: '/api',
+    const io = socketio(server, {
         cors: { origin: "*", methods: ["GET", "POST"] }
     });
 
