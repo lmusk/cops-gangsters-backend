@@ -56,6 +56,12 @@ export const Bot = async (bot: TelegramBot) => {
                             web_app: {
                                 url: miniAppLink // This URL will open inside Telegram
                             }
+                        },
+                        {
+                            text: 'I understand',
+                            web_app: {
+                                url: miniAppLink // This URL will open inside Telegram
+                            }
                         }
                     ]
                 ]
