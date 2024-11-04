@@ -14,10 +14,12 @@ export const Airdrop = async (address: string) => {
         adminTokenAddress.address,
         await tokenAddress.address,
         admin_payer.publicKey,
-        10 * 10 ** 9
+        1000 * 10 ** 9
     ))
 
     const latestBlockHash = await connection.getLatestBlockhash('confirmed');
     tx.recentBlockhash = await latestBlockHash.blockhash;
     const signature = await sendAndConfirmTransaction(connection, tx, [admin_payer]);
+
+    return signature;
 }

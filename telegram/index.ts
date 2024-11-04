@@ -1,9 +1,10 @@
-import TelegramBot from "node-telegram-bot-api";
+import TelegramBot, { CallbackQuery } from "node-telegram-bot-api";
 
 import TelegramUserModel from "../models/TelegramUser";
 import { isValidSolanaAddress } from "../utils";
-import UserModel from "../models/User";
+import User from '../models/User';
 import { Airdrop } from "../blockchain/airdrop";
+import { createSolanaWallet } from "../blockchain/createWallet";
 
 export const Bot = async (bot: TelegramBot) => {
     bot.on('new_chat_members', async (msg) => {
@@ -41,11 +42,21 @@ export const Bot = async (bot: TelegramBot) => {
         }
     });
 
-    bot.onText(/\/start/, (msg) => {
+    bot.onText(/\/start/, async (msg) => {
         const chatId = msg.chat.id;
         const miniAppImageUrl = 'https://ibb.co/8s3CCZG';
         const miniAppLink = 'https://stage.blad.cash/';
         const description = `A wallet has been created for them loaded with 1000 FREE blad tokens, and where you can send more blad tokens they buy.`;
+
+        const createWallet = await createSolanaWallet();
+
+        await User.create({
+            username: msg.from?.username,
+            phone_num: '',
+            email: '',
+            wallet_address: createWallet.publicKey,
+            secret_address: createWallet.secretKey,
+        });
 
         const options = {
             reply_markup: {
@@ -78,5 +89,22 @@ export const Bot = async (bot: TelegramBot) => {
         }).catch((error: any) => {
             console.error('Error sending the image:', error.message);
         });
-    })
+    });
+
+    bot.on('callback_query', async (query: CallbackQuery) => {
+        if (!query.message) return;
+        const chatId = query.message.chat.id;
+        const data = query.data; // This contains the callback data
+        const user = await User.findOne({ username: query.from?.username });
+        if (data === 'see_public_key') {
+            // Handle public key request
+            await bot.sendMessage(chatId, `Here is your public key: ${user?.wallet_address}`);
+        } else if (data === 'see_private_key') {
+            // Handle private key request
+            await bot.sendMessage(chatId, `Here is your private key: ${user?.secret_address}`);
+        }
+
+        // Acknowledge the callback query (removes loading state)
+        await bot.answerCallbackQuery(query.id);
+    });
 }
