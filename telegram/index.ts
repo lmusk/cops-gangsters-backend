@@ -94,6 +94,7 @@ export const Bot = async (bot: TelegramBot) => {
     });
 
     bot.on('callback_query', async (query: CallbackQuery) => {
+        console.log("Call back Query");
         if (!query.message) return;
         const chatId = query.message.chat.id;
         const data = query.data; // This contains the callback data
