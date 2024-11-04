@@ -43,16 +43,16 @@ export const Bot = async (bot: TelegramBot) => {
 
     bot.onText(/\/start/, (msg) => {
         const chatId = msg.chat.id;
-        const miniAppImageUrl = 'https://static1.cbrimages.com/wordpress/wp-content/uploads/2019/01/anime-featured-3-1.jpg';
+        const miniAppImageUrl = 'https://ibb.co/8s3CCZG';
         const miniAppLink = 'https://stage.blad.cash/';
-        const description = `Welcome to our Mini App! 🎉\n\nDiscover exciting features by visiting our app below.`;
+        const description = `A wallet has been created for them loaded with 1000 FREE blad tokens, and where you can send more blad tokens they buy.`;
 
         const options = {
             reply_markup: {
                 inline_keyboard: [
                     [
                         {
-                            text: 'Open Mini App',
+                            text: 'I understand',
                             web_app: {
                                 url: miniAppLink // This URL will open inside Telegram
                             }
