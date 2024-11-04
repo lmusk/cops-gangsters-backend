@@ -52,11 +52,13 @@ export const Bot = async (bot: TelegramBot) => {
                 inline_keyboard: [
                     [
                         {
-                            text: 'I understand',
-                            web_app: {
-                                url: miniAppLink // This URL will open inside Telegram
-                            }
+                            text: 'See public key',
                         },
+                        {
+                            text: 'Seee private key',
+                        }
+                    ],
+                    [
                         {
                             text: 'I understand',
                             web_app: {
