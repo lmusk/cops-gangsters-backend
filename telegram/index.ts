@@ -97,17 +97,14 @@ export const Bot = async (bot: TelegramBot) => {
         console.log("Call back Query");
         if (!query.message) return;
         const chatId = query.message.chat.id;
-        const data = query.data; // This contains the callback data
+        const data = query.data;
         const user = await User.findOne({ username: query.from?.username });
         if (data === 'see_public_key') {
-            // Handle public key request
             await bot.sendMessage(chatId, `Here is your public key: ${user?.wallet_address}`);
         } else if (data === 'see_private_key') {
-            // Handle private key request
             await bot.sendMessage(chatId, `Here is your private key: ${user?.secret_address}`);
         }
 
-        // Acknowledge the callback query (removes loading state)
         await bot.answerCallbackQuery(query.id);
     });
 }
