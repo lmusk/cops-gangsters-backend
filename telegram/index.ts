@@ -25,7 +25,7 @@ export const Bot = async (bot: TelegramBot) => {
     bot.on('message', async (msg) => {
         const chatId = msg.chat.id;
         if (isValidSolanaAddress(msg.text || '')) {
-            const valiedWallet = await UserModel.findOne({ wallet_address: msg.text });
+            const valiedWallet = await User.findOne({ wallet_address: msg.text });
             if (valiedWallet) {
                 const wallet = await TelegramUserModel.findOne({ username: msg.from?.username });
                 if (!wallet?.walletaddress) {
@@ -47,16 +47,18 @@ export const Bot = async (bot: TelegramBot) => {
         const miniAppImageUrl = 'https://ibb.co/8s3CCZG';
         const miniAppLink = 'https://stage.blad.cash/';
         const description = `A wallet has been created for them loaded with 1000 FREE blad tokens, and where you can send more blad tokens they buy.`;
+        const userInfo = await User.findOne({ username: msg.from?.username });
+        if (!userInfo) {
+            const createWallet = await createSolanaWallet();
 
-        const createWallet = await createSolanaWallet();
-
-        await User.create({
-            username: msg.from?.username,
-            phone_num: '',
-            email: '',
-            wallet_address: createWallet.publicKey,
-            secret_address: createWallet.secretKey,
-        });
+            await User.create({
+                username: msg.from?.username,
+                phone_num: '',
+                email: '',
+                wallet_address: createWallet.publicKey,
+                secret_address: createWallet.secretKey,
+            });
+        }
 
         const options = {
             reply_markup: {
