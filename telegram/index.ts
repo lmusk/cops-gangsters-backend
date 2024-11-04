@@ -53,9 +53,11 @@ export const Bot = async (bot: TelegramBot) => {
                     [
                         {
                             text: 'See public key',
+                            callback_data: 'see_public_key' // Add callback data
                         },
                         {
-                            text: 'Seee private key',
+                            text: 'See private key', // Corrected typo
+                            callback_data: 'see_private_key' // Add callback data
                         }
                     ],
                     [
