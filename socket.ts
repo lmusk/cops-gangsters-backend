@@ -13,6 +13,7 @@ import { CheckWinnerInContract } from "./blockchain/checkResult";
 import { PayoutToWinner } from "./blockchain/payoutToWinner";
 
 let jackpotAmount = 0;
+let onlineUsers: any = [];
 let roundId: number = 0;
 let flowedTime: number;
 let wallet_addresses: any = {};
@@ -39,6 +40,7 @@ export default async (server: any) => {
         console.log("Connected ", socket.id);
         socket.on("join_bet_room", () => {
             flowedTime = Number(new Date()) - Number(startTime);
+            onlineUsers++;
             socket.emit("bet_status", { users, flowedTime, can_bet })
         })
 
@@ -93,12 +95,17 @@ export default async (server: any) => {
             }
         })
 
+        socket.on('disconnect', () => {
+            onlineUsers--;
+            console.log("Disconnected ", socket.id);
+        })
+
     })
 
     const delay = (ms: number) => new Promise((resolve: any) => setTimeout(resolve, ms));
     const betStatusEmit = () => {
         flowedTime = Number(new Date()) - Number(startTime);
-        io.emit('bet_status', { users, can_bet, flowedTime, jackpotAmount })
+        io.emit('bet_status', { users, can_bet, flowedTime, jackpotAmount, onlineUsers });
     }
 
     const GameStart = async () => {
@@ -118,7 +125,7 @@ export default async (server: any) => {
         can_bet = false;
         betStatusEmit();
         let gameResult = await CheckWinnerInContract(roundId);
-        if(gameResult === undefined){
+        if (gameResult === undefined) {
             gameResult = Math.random() < 0.5 ? 0 : 1;
         }
         for (let user of users) {
