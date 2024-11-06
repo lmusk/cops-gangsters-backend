@@ -41,7 +41,7 @@ export default async (server: any) => {
         socket.on("join_bet_room", () => {
             flowedTime = Number(new Date()) - Number(startTime);
             onlineUsers++;
-            socket.emit("bet_status", { users, flowedTime, can_bet })
+            socket.emit("bet_status", { users, flowedTime, can_bet, jackpotAmount, onlineUsers })
         })
 
         socket.on('place_bet', async (data: any) => {
@@ -49,7 +49,7 @@ export default async (server: any) => {
                 if (can_bet) {
                     const { user_name, wallet_address, choice, bet_amount } = data;
                     if (!wallet_addresses[wallet_address]) {
-                        jackpotAmount += bet_amount;
+                        jackpotAmount += bet_amount * 2 / 100;
                         wallet_addresses[wallet_address] = user_name;
                         users.push({
                             user_name, choice, bet_amount
@@ -78,7 +78,7 @@ export default async (server: any) => {
                             roundPool += bet_amount;
                             if (choice) copsAmount += bet_amount;
                             else gangAmount += bet_amount;
-                            jackpotAmount += bet_amount;
+                            jackpotAmount += bet_amount * 2 / 100;
                             wallet_addresses[wallet_address] = user_name;
                             users.push({
                                 user_name, choice, bet_amount

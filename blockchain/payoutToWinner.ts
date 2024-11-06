@@ -43,6 +43,8 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
         let tx = await connection.sendTransaction(signedTxn, {
             skipPreflight: true,
         });
+
+        console.log("Payout To Winner Tx:", tx)
     } catch (error: any) {
         console.log("Payout To Winner:", error.message);
     }
