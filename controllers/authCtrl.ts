@@ -61,6 +61,7 @@ const authController = {
         try {
             const { username, phone_num, email } = req.body;
             if (username === "" || !username) res.status(400).send({ message: "UserName is required" });
+            console.log("Register TG:", username);
             if (email !== "" && !isValidEmail(email)) res.status(400).send({ message: "Email validation Error" });
             const userExist = await User.findOne({ username });
             if (userExist) res.status(400).json({ msg: 'User Already Exist' });

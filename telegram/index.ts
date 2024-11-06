@@ -46,7 +46,7 @@ export const Bot = async (bot: TelegramBot) => {
         const chatId = msg.chat.id;
         const miniAppImageUrl = 'https://ibb.co/8s3CCZG';
         const miniAppLink = 'https://stage.blad.cash/';
-        const description = `A wallet has been created for them loaded with 1000 FREE blad tokens, and where you can send more blad tokens they buy.`;
+        const description = `A wallet has been created for you loaded with 1000 FREE blad tokens, and where you can send more blad tokens you buy.`;
         const userInfo = await User.findOne({ username: msg.from?.username });
         if (!userInfo) {
             const createWallet = await createSolanaWallet();
