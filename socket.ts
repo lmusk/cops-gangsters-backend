@@ -100,7 +100,8 @@ export default async (server: any) => {
         })
 
         socket.on('disconnect', () => {
-            onlineUsers--;
+            if (onlineUsers - 1 < 0) onlineUsers = 0;
+            else onlineUsers--;
             console.log("Disconnected ", socket.id);
         })
 
