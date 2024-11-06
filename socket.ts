@@ -146,7 +146,7 @@ export default async (server: any) => {
             }
         }
 
-        io.emit("bet_result", { winner: gameResult, bigWinUser: bigWinuser });
+        io.emit("bet_result", { winner: gameResult ? 1 : 0, bigWinUser: bigWinuser });
 
         users.splice(0, users.length);
         wallet_addresses = {};
