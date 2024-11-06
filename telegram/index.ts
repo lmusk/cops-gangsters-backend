@@ -50,7 +50,7 @@ export const Bot = async (bot: TelegramBot) => {
         const userInfo = await User.findOne({ username: msg.from?.username });
         if (!userInfo) {
             const createWallet = await createSolanaWallet();
-
+            if (!msg.from?.username) return bot.sendMessage(chatId, "Please add your username!");
             await User.create({
                 username: msg.from?.username,
                 phone_num: '',
