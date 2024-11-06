@@ -20,6 +20,10 @@ let wallet_addresses: any = {};
 let roundPool: number = 0;
 let copsAmount: number = 0;
 let gangAmount: number = 0;
+let bigWinuser = {
+    userName: "",
+    amount: 0
+}
 
 let can_bet: Boolean = true;
 let startTime: any = new Date();
@@ -133,11 +137,15 @@ export default async (server: any) => {
             if (!userInfo) return;
             if (gameResult === user.choice) {
                 let winAmount = roundPool * 0.95 / copsAmount * user.bet_amount;
+                if (bigWinuser.amount < winAmount) {
+                    bigWinuser.amount = winAmount;
+                    bigWinuser.userName = user.user_name;
+                }
                 await PayoutToWinner(userInfo, roundId, winAmount);
             }
         }
 
-        io.emit("bet_result", { winner: gameResult });
+        io.emit("bet_result", { winner: gameResult, bigWinUser: bigWinuser });
 
         users.splice(0, users.length);
         wallet_addresses = {};
