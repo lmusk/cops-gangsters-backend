@@ -130,7 +130,7 @@ export default async (server: any) => {
         betStatusEmit();
         let gameResult = await CheckWinnerInContract(roundId);
         if (gameResult === undefined) {
-            gameResult = Math.random() < 0.5 ? 0 : 1;
+            gameResult = Math.random() < 0.5 ? false : true;
         }
         for (let user of users) {
             const userInfo = await UserModel.findOne({ username: user.user_name });

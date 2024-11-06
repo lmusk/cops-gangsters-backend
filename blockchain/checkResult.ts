@@ -34,7 +34,7 @@ export const CheckWinnerInContract = async (roundId: number) => {
         });
         const result = await CheckLogs(tx);
         console.log("Checking Result:", result);
-        return result;
+        return result === 1 ? true : false;
     } catch (error: any) {
         console.log("Check Result Error:", error.message);
     }
