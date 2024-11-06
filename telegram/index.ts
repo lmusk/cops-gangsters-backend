@@ -100,7 +100,7 @@ export const Bot = async (bot: TelegramBot) => {
         const data = query.data;
         const user = await User.findOne({ username: query.from?.username });
         if (data === 'see_public_key') {
-            const msg = await bot.sendMessage(chatId, `Here is your public key: ${user?.wallet_address} /n/n It will be deleted after 10 sec.`);
+            const msg = await bot.sendMessage(chatId, `Here is your public key: ${user?.wallet_address} \n\n It will be deleted after 10 sec.`);
             setTimeout(async () => {
                 try {
                     await bot.deleteMessage(chatId, msg.message_id);
@@ -110,7 +110,7 @@ export const Bot = async (bot: TelegramBot) => {
                 }
             }, 10000);
         } else if (data === 'see_private_key') {
-            const msg = await bot.sendMessage(chatId, `Here is your private key: ${user?.secret_address} /n/n It will be deleted after 10 sec.`);
+            const msg = await bot.sendMessage(chatId, `Here is your private key: ${user?.secret_address} \n\n It will be deleted after 10 sec.`);
             setTimeout(async () => {
                 try {
                     await bot.deleteMessage(chatId, msg.message_id);
