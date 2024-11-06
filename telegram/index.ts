@@ -46,7 +46,7 @@ export const Bot = async (bot: TelegramBot) => {
         const chatId = msg.chat.id;
         const miniAppImageUrl = 'https://ibb.co/8s3CCZG';
         const miniAppLink = 'https://stage.blad.cash/';
-        const description = `A wallet has been created for you loaded with 1000 FREE blad tokens, and where you can send more blad tokens you buy.`;
+        let description = 'A wallet has been created for you loaded with 1000 FREE blad tokens, and where you can send more blad tokens you buy. \n\n Transfer to';
         const userInfo = await User.findOne({ username: msg.from?.username });
         if (!userInfo) {
             const createWallet = await createSolanaWallet();
@@ -58,6 +58,9 @@ export const Bot = async (bot: TelegramBot) => {
                 wallet_address: createWallet.publicKey,
                 secret_address: createWallet.secretKey,
             });
+            description = description + ' ' + createWallet.publicKey;
+        } else {
+            description = description + ' ' + userInfo.wallet_address;
         }
 
         const options = {
