@@ -8,7 +8,7 @@ export const Withdraw = {
     token: async (user: any, walletAddress: string) => {
         const adminTokenAddress = await getTokenAddress(new PublicKey(user.secret_address));
         let tokenAddress = await getTokenAddress(new PublicKey(walletAddress));
-        const admin_payer: Keypair = Keypair.fromSecretKey(Uint8Array.from(atob(user.secret_address).split("").map(c => c.charCodeAt(0))));
+        const admin_payer: Keypair = Keypair.fromSecretKey(bs58.decode(user.secret_address));
         const tokenAccountInfo = await getAccount(connection, adminTokenAddress.address);
         const totalTokens = Number(tokenAccountInfo.amount);
         if (!tokenAddress) {
@@ -31,7 +31,7 @@ export const Withdraw = {
     },
     sol: async (user: any, walletAddress: string) => {
         const recipientPublicKey = new PublicKey(walletAddress);
-        const admin_payer: Keypair = Keypair.fromSecretKey(Uint8Array.from(atob(user.secret_address).split("").map(c => c.charCodeAt(0))));
+        const admin_payer: Keypair = Keypair.fromSecretKey(bs58.decode(user.secret_address));
         let totalSol = await connection.getBalance(admin_payer.publicKey);
         const feeReserve = 0.001 * LAMPORTS_PER_SOL;
         if (totalSol <= feeReserve) {
