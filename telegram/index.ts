@@ -187,10 +187,16 @@ export const Bot = async (bot: TelegramBot) => {
             })
         } else if (data === 'token_balance') {
             const balance = await tokenBalance(user?.wallet_address || '');
-            await bot.sendMessage(chatId, `Your token balance is ${balance / 10 ** 9}`);
+            const msg = await bot.sendMessage(chatId, `Your token balance is ${balance / 10 ** 9}`);
+            setTimeout(() => {
+                bot.deleteMessage(chatId, msg.message_id);
+            }, 5000);
         } else if (data === 'sol_balance') {
             const balance = await solBalance(user?.wallet_address || '');
-            await bot.sendMessage(chatId, `Your sol balance is ${balance}`);
+            const msg = await bot.sendMessage(chatId, `Your sol balance is ${balance / 10 ** 9}`);
+            setTimeout(() => {
+                bot.deleteMessage(chatId, msg.message_id);
+            }, 5000);
         }
         await bot.answerCallbackQuery(query.id);
     });
