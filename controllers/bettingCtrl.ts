@@ -37,13 +37,6 @@ export const saveUserBetHis = async (data: any) => {
                     HistoryMdl.create({ ...data, bet_round: round?._id });
                 }
             });
-            let existReader = await LeaderModel.findOne({ $or: [{ wallet_address: data.wallet_address }, { user_name: data.user_name }] });
-            if (existReader) {
-                existReader.bet_amount += data.bet_amount;
-                existReader.save();
-            } else {
-                LeaderModel.create({ ...data });
-            }
         }).catch((err: any) => {
             console.log("Error: ", err)
         })
@@ -53,8 +46,16 @@ export const saveUserBetHis = async (data: any) => {
     }
 }
 
-export const updateBetHistory = async (user_name: string, wallet_address: string, won_amount: number) => {
+export const saveLeaderBoard = async (user_name: string, wallet_address: string, bet_amount: number, won_amount: number) => {
     try {
+        let existReader = await LeaderModel.findOne({ $or: [{ wallet_address }, { user_name }] });
+        if (existReader) {
+            existReader.bet_amount += bet_amount;
+            existReader.won_amount += won_amount;
+            existReader.save();
+        } else {
+            LeaderModel.create({ wallet_address, user_name, bet_amount, won_amount });
+        }
         const user = await LeaderModel.findOne({ $or: [{ user_name }, { wallet_address }] });
         if (!user) return;
         const update = await LeaderModel.updateOne({ user_name }, { won_amount: user?.won_amount + won_amount });

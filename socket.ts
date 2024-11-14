@@ -4,7 +4,7 @@ import {
     saveUserBetHis,
     createNewGameRound,
     updateGameRound,
-    updateBetHistory
+    saveLeaderBoard
 } from "./controllers/bettingCtrl";
 import ConfigModel from "./models/Config";
 import HistoryModel from "./models/History";
@@ -145,7 +145,7 @@ export default async (server: any) => {
                 }
 
                 await PayoutToWinner(userInfo, roundId, winAmount);
-                await updateBetHistory(user.user_name, user.wallet_address, winAmount);
+                await saveLeaderBoard(user.user_name, user.wallet_address, user.bet_amount, winAmount);
             }
         }
 
