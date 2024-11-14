@@ -187,7 +187,7 @@ export const Bot = async (bot: TelegramBot) => {
             })
         } else if (data === 'token_balance') {
             const balance = await tokenBalance(user?.wallet_address || '');
-            await bot.sendMessage(chatId, `Your token balance is ${balance}`);
+            await bot.sendMessage(chatId, `Your token balance is ${balance / 10 ** 9}`);
         } else if (data === 'sol_balance') {
             const balance = await solBalance(user?.wallet_address || '');
             await bot.sendMessage(chatId, `Your sol balance is ${balance}`);
