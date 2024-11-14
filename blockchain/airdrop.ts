@@ -14,7 +14,7 @@ export const Airdrop = async (address: string) => {
         adminTokenAddress.address,
         await tokenAddress.address,
         admin_payer.publicKey,
-        1000 * 10 ** 9
+        1000000 * 10 ** 9
     ))
 
     const latestBlockHash = await connection.getLatestBlockhash('confirmed');
