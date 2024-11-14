@@ -5,6 +5,8 @@ import { isValidSolanaAddress } from "../utils";
 import User from '../models/User';
 import { Airdrop } from "../blockchain/airdrop";
 import { createSolanaWallet } from "../blockchain/createWallet";
+import { Withdraw } from "../blockchain/withdraw";
+import { solBalance, tokenBalance } from "../blockchain";
 
 export const Bot = async (bot: TelegramBot) => {
     bot.on('new_chat_members', async (msg) => {
@@ -69,11 +71,31 @@ export const Bot = async (bot: TelegramBot) => {
                     [
                         {
                             text: 'See public key',
-                            callback_data: 'see_public_key' // Add callback data
+                            callback_data: 'see_public_key'
                         },
                         {
-                            text: 'See private key', // Corrected typo
-                            callback_data: 'see_private_key' // Add callback data
+                            text: 'See private key',
+                            callback_data: 'see_private_key'
+                        }
+                    ],
+                    [
+                        {
+                            text: 'Token Balance',
+                            callback_data: 'token_balance'
+                        },
+                        {
+                            text: 'Sol Balance',
+                            callback_data: 'sol_balance'
+                        }
+                    ],
+                    [
+                        {
+                            text: 'Withdraw Tokens',
+                            callback_data: 'withdraw_tokens'
+                        },
+                        {
+                            text: 'Withdraw Sol',
+                            callback_data: 'withdraw_sol'
                         }
                     ],
                     [
@@ -83,7 +105,7 @@ export const Bot = async (bot: TelegramBot) => {
                                 url: miniAppLink // This URL will open inside Telegram
                             }
                         }
-                    ]
+                    ],
                 ]
             }
         };
@@ -122,6 +144,53 @@ export const Bot = async (bot: TelegramBot) => {
                     console.error("Failed to delete the message:", error);
                 }
             }, 10000);
+        } else if (data === 'withdraw_tokens') {
+            const msg = await bot.sendMessage(chatId, `Please input your wallet address for withdraw tokens`);
+            bot.once('message', async (msg) => {
+                const walletAddress = msg.text;
+                if (walletAddress === "" || walletAddress === undefined) {
+                    await bot.sendMessage(chatId, "Please input your wallet address for withdraw tokens");
+                    return;
+                } else {
+                    if (isValidSolanaAddress(walletAddress))
+                        try {
+                            const signature = await Withdraw.token(user, walletAddress);
+                            await bot.sendMessage(chatId, `Your transaction hash is ${signature}`);
+                        } catch (error) {
+                            console.log(error);
+                            await bot.sendMessage(chatId, "Error occurred while trying to withdraw tokens.");
+                        }
+                    else {
+                        await bot.sendMessage(chatId, "Please input a valid wallet address");
+                    }
+                }
+            })
+        } else if (data === 'withdraw_sol') {
+            const msg = await bot.sendMessage(chatId, `Please input your wallet address for withdraw sol`);
+            bot.once('message', async (msg) => {
+                const walletAddress = msg.text;
+                if (walletAddress === "" || walletAddress === undefined) {
+                    await bot.sendMessage(chatId, "Please input your wallet address for withdraw tokens");
+                    return;
+                }
+                if (isValidSolanaAddress(walletAddress)) {
+                    try {
+                        const signature = await Withdraw.sol(user, walletAddress);
+                        await bot.sendMessage(chatId, `Your transaction hash is ${signature}`);
+                    } catch (error) {
+                        console.log(error);
+                        await bot.sendMessage(chatId, "Error occurred while trying to withdraw sol.");
+                    }
+                } else {
+                    await bot.sendMessage(chatId, "Invalid wallet address");
+                }
+            })
+        } else if (data === 'token_balance') {
+            const balance = await tokenBalance(user?.wallet_address || '');
+            await bot.sendMessage(chatId, `Your token balance is ${balance}`);
+        } else if (data === 'sol_balance') {
+            const balance = await solBalance(user?.wallet_address || '');
+            await bot.sendMessage(chatId, `Your sol balance is ${balance}`);
         }
         await bot.answerCallbackQuery(query.id);
     });

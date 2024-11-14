@@ -11,7 +11,7 @@ import {
 } from "@solana/web3.js";
 import bs58 from 'bs58';
 import IDL from "./idl.json";
-import { TOKEN_PROGRAM_ID, getAssociatedTokenAddress, getOrCreateAssociatedTokenAccount } from '@solana/spl-token';
+import { TOKEN_PROGRAM_ID, getAccount, getAssociatedTokenAddress, getOrCreateAssociatedTokenAccount } from '@solana/spl-token';
 import { AnchorProvider, BN, Idl, Program, Wallet, web3 } from '@coral-xyz/anchor';
 import { Airdrop } from './airdrop';
 
@@ -183,6 +183,19 @@ async function TestCase() {
     } catch (error: any) {
         console.log("Testing Place Bet Error:", error);
     }
+}
+
+export const tokenBalance = async (walletAddress: string) => {
+    const tokenAddress = await getTokenAddress(new PublicKey(walletAddress));
+    const tokenAccountInfo = await getAccount(connection, tokenAddress.address);
+    const totalTokens = Number(tokenAccountInfo.amount);
+    return totalTokens;
+}
+
+export const solBalance = async (walletAddress: string) => {
+    const balance = await connection.getBalance(new PublicKey(walletAddress));
+
+    return balance;
 }
 
 // TestCase();

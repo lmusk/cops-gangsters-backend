@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import HistoryMdl from '../models/History';
+import ReaderMdl from '../models/Reader'
 import GameRound from '../models/GameRound';
 import Config from '../models/Config';
 import { isValidString, isValidNumber } from '../validator/root'
@@ -15,19 +16,25 @@ export const getTimeData = async (req: Request, res: Response) => {
 }
 
 export const saveUserBetHis = async (data: any) => {
-    // data = {wallet_address, choice, bet_amount};
 
     if (!isValidString(data.wallet_address)) data.wallet_address = 'No valid wallet address';
     if (!isValidString(data.user_name)) data.user_name = 'No valid user name';
     if (!isValidNumber(data.bet_amount)) data.bet_amount = 0;
     if (data.choice) data.choice = true; else data.choice = false;
     try {
-        GameRound.findOne({}).sort({ createdAt: -1 }).then(round => {
+        GameRound.findOne({}).sort({ createdAt: -1 }).then(async round => {
             HistoryMdl.findOne({ bet_round: round?._id }).then(isBetted => {
                 if (!isBetted) {
                     HistoryMdl.create({ ...data, bet_round: round?._id });
                 }
-            })
+            });
+            let existReader = await ReaderMdl.findOne({ wallet_address: data.wallet_address, user_name: data.user_name });
+            if (existReader) {
+                existReader.bet_amount += data.bet_amount;
+                existReader.save();
+            } else {
+                ReaderMdl.create({ ...data });
+            }
         }).catch((err: any) => {
             console.log("Error: ", err)
         })
