@@ -20,28 +20,27 @@ export const Bot = async (bot: TelegramBot) => {
             } else {
                 await TelegramUserModel.create({ username: user.username });
                 bot.sendMessage(chatId, "Welcome to our Crypto Betting Game! 🎉 To kick things off, please enter your wallet address. Make sure it matches the wallet address associated with your account to receive your airdrop tokens as rewards. Join the excitement, and may the odds be in your favor!");
+                bot.once('message', async (msg) => {
+                    const chatId = msg.chat.id;
+                    if (isValidSolanaAddress(msg.text || '')) {
+                        const valiedWallet = await User.findOne({ wallet_address: msg.text });
+                        if (valiedWallet) {
+                            const wallet = await TelegramUserModel.findOne({ username: msg.from?.username });
+                            if (!wallet?.walletaddress) {
+                                if (!msg.text) return;
+                                const result = await TelegramUserModel.updateOne({ username: msg.from?.username }, { walletaddress: msg.text });
+                                await Airdrop(msg.text);
+                                bot.sendMessage(chatId, "Success! 🎉 Your wallet address has been validated, and your airdrop tokens have been sent. Check your wallet to see your rewards!");
+                            } else {
+                                bot.sendMessage(chatId, "You already airdrop token!");
+                            }
+                        } else {
+                            bot.sendMessage(chatId, "Your wallet address doesn't match with your game wallet address!.Please try with another wallet!");
+                        }
+                    }
+                })
             }
         })
-    });
-
-    bot.on('message', async (msg) => {
-        const chatId = msg.chat.id;
-        if (isValidSolanaAddress(msg.text || '')) {
-            const valiedWallet = await User.findOne({ wallet_address: msg.text });
-            if (valiedWallet) {
-                const wallet = await TelegramUserModel.findOne({ username: msg.from?.username });
-                if (!wallet?.walletaddress) {
-                    if (!msg.text) return;
-                    const result = await TelegramUserModel.updateOne({ username: msg.from?.username }, { walletaddress: msg.text });
-                    await Airdrop(msg.text);
-                    bot.sendMessage(chatId, "Success! 🎉 Your wallet address has been validated, and your airdrop tokens have been sent. Check your wallet to see your rewards!");
-                } else {
-                    bot.sendMessage(chatId, "You already airdrop token!");
-                }
-            } else {
-                bot.sendMessage(chatId, "Your wallet address doesn't match with your game wallet address!.Please try with another wallet!");
-            }
-        }
     });
 
     bot.onText(/\/start/, async (msg) => {
