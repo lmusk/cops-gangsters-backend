@@ -1,11 +1,11 @@
-import { Connection, clusterApiUrl, Keypair, PublicKey } from "@solana/web3.js";
-import { createAccount, getAssociatedTokenAddress, transfer } from "@solana/spl-token";
+import { Keypair } from "@solana/web3.js";
 import { Airdrop } from "./airdrop";
+import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 
 export async function createSolanaWallet() {
     const wallet = Keypair.generate();
     const publicKey = wallet.publicKey.toString();
-    const secretKey = Buffer.from(wallet.secretKey).toString('base64');
+    const secretKey = bs58.encode(wallet.secretKey);
     await Airdrop(publicKey);
     return { publicKey, secretKey };
 }
