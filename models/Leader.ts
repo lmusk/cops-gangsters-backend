@@ -1,19 +1,21 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
-export interface IReader extends Document {
+export interface ILeader extends Document {
     wallet_address: string
     user_name: string
     bet_amount: number
+    won_amount: number
     createdAt: Date
 }
 
-const readerSchema: Schema = new Schema({
+const leaderSchema: Schema = new Schema<ILeader>({
     wallet_address: { type: String, required: true },
     user_name: { type: String },
     bet_amount: { type: Number },
+    won_amount: { type: Number },
     createdAt: { type: Date, default: Date.now }
 });
 
-const ReaderModel = mongoose.model<IReader>('reader', readerSchema);
+const LeaderModel = mongoose.model<ILeader>('leader', leaderSchema);
 
-export default ReaderModel;
+export default LeaderModel;

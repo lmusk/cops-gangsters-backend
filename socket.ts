@@ -3,7 +3,8 @@ import { Socket, Server } from "socket.io";
 import {
     saveUserBetHis,
     createNewGameRound,
-    updateGameRound
+    updateGameRound,
+    updateBetHistory
 } from "./controllers/bettingCtrl";
 import ConfigModel from "./models/Config";
 import HistoryModel from "./models/History";
@@ -135,7 +136,6 @@ export default async (server: any) => {
         }
         for (let user of users) {
             const userInfo = await UserModel.findOne({ username: user.user_name });
-            console.log(gameResult, user.choice, "userInfo");
             if (!userInfo) return;
             if (gameResult === user.choice) {
                 let winAmount = roundPool * 0.95 / copsAmount * user.bet_amount;
@@ -143,7 +143,9 @@ export default async (server: any) => {
                     bigWinuser.amount = winAmount;
                     bigWinuser.userName = user.user_name;
                 }
+
                 await PayoutToWinner(userInfo, roundId, winAmount);
+                await updateBetHistory(user.user_name, user.wallet_address, winAmount);
             }
         }
 

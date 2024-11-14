@@ -1,9 +1,9 @@
 import { Request, Response } from 'express';
 import HistoryMdl from '../models/History';
-import ReaderMdl from '../models/Reader'
+import LeaderModel from '../models/Leader'
 import GameRound from '../models/GameRound';
 import Config from '../models/Config';
-import { isValidString, isValidNumber } from '../validator/root'
+import { isValidString, isValidNumber } from '../validator/root';
 
 export const getTimeData = async (req: Request, res: Response) => {
     try {
@@ -11,6 +11,15 @@ export const getTimeData = async (req: Request, res: Response) => {
         res.status(200).json(bettingData)
     } catch (err: any) {
         console.error(err?.message);
+        res.status(500).json('Interval Server Error');
+    }
+}
+
+export const getLeaderBoard = async (req: Request, res: Response) => {
+    try {
+        const result = await LeaderModel.find().sort({ won_amount: -1 }).limit(10);
+        res.status(200).json({ result });
+    } catch (error) {
         res.status(500).json('Interval Server Error');
     }
 }
@@ -28,12 +37,12 @@ export const saveUserBetHis = async (data: any) => {
                     HistoryMdl.create({ ...data, bet_round: round?._id });
                 }
             });
-            let existReader = await ReaderMdl.findOne({ wallet_address: data.wallet_address, user_name: data.user_name });
+            let existReader = await LeaderModel.findOne({ $or: [{ wallet_address: data.wallet_address }, { user_name: data.user_name }] });
             if (existReader) {
                 existReader.bet_amount += data.bet_amount;
                 existReader.save();
             } else {
-                ReaderMdl.create({ ...data });
+                LeaderModel.create({ ...data });
             }
         }).catch((err: any) => {
             console.log("Error: ", err)
@@ -41,6 +50,17 @@ export const saveUserBetHis = async (data: any) => {
     } catch (error) {
         console.log('error founded: ', error)
         return { status: false, msg: 'Interval Server Error.' }
+    }
+}
+
+export const updateBetHistory = async (user_name: string, wallet_address: string, won_amount: number) => {
+    try {
+        const user = await LeaderModel.findOne({ $or: [{ user_name }, { wallet_address }] });
+        if (!user) return;
+        const update = await LeaderModel.updateOne({ user_name }, { won_amount: user?.won_amount + won_amount });
+
+    } catch (error: any) {
+        console.log("Update Bet History Error:", error.message);
     }
 }
 
