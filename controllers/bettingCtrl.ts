@@ -11,7 +11,7 @@ export const getTimeData = async (req: Request, res: Response) => {
         res.status(200).json(bettingData)
     } catch (err: any) {
         console.error(err?.message);
-        res.status(500).json('Interval Server Error');
+        res.status(500).json({ msg: 'Interval Server Error' });
     }
 }
 
@@ -20,7 +20,7 @@ export const getLeaderBoard = async (req: Request, res: Response) => {
         const result = await LeaderModel.find().sort({ won_amount: -1 }).limit(10);
         res.status(200).json({ result });
     } catch (error) {
-        res.status(500).json('Interval Server Error');
+        res.status(500).json({ msg: 'Interval Server Error' });
     }
 }
 
