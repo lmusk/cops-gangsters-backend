@@ -118,85 +118,82 @@ export const Bot = async (bot: TelegramBot) => {
     });
 
     bot.on('callback_query', async (query: CallbackQuery) => {
-        console.log("Call back Query");
+        console.log("Callback Query");
         if (!query.message) return;
+
         const chatId = query.message.chat.id;
         const data = query.data;
         const user = await User.findOne({ username: query.from?.username });
-        if (data === 'see_public_key') {
-            const msg = await bot.sendMessage(chatId, `Here is your public key: ${user?.wallet_address} \n\n It will be deleted after 10 sec.`);
-            setTimeout(async () => {
-                try {
-                    await bot.deleteMessage(chatId, msg.message_id);
-                    console.log("Message deleted successfully.");
-                } catch (error) {
-                    console.error("Failed to delete the message:", error);
-                }
-            }, 10000);
-        } else if (data === 'see_private_key') {
-            const msg = await bot.sendMessage(chatId, `Here is your private key: ${user?.secret_address} \n\n It will be deleted after 10 sec.`);
-            setTimeout(async () => {
-                try {
-                    await bot.deleteMessage(chatId, msg.message_id);
-                    console.log("Message deleted successfully.");
-                } catch (error) {
-                    console.error("Failed to delete the message:", error);
-                }
-            }, 10000);
-        } else if (data === 'withdraw_tokens') {
-            const msg = await bot.sendMessage(chatId, `Please input your wallet address for withdraw tokens`);
-            bot.once('message', async (msg) => {
-                const walletAddress = msg.text;
-                if (walletAddress === "" || walletAddress === undefined) {
-                    await bot.sendMessage(chatId, "Please input your wallet address for withdraw tokens");
-                    return;
-                } else {
-                    if (isValidSolanaAddress(walletAddress))
-                        try {
-                            const signature = await Withdraw.token(user, walletAddress);
-                            await bot.sendMessage(chatId, `Your transaction hash is ${signature}`);
-                        } catch (error) {
-                            console.log(error);
-                            await bot.sendMessage(chatId, "Error occurred while trying to withdraw tokens.");
-                        }
-                    else {
-                        await bot.sendMessage(chatId, "Please input a valid wallet address");
-                    }
-                }
-            })
-        } else if (data === 'withdraw_sol') {
-            const msg = await bot.sendMessage(chatId, `Please input your wallet address for withdraw sol`);
-            bot.once('message', async (msg) => {
-                const walletAddress = msg.text;
-                if (walletAddress === "" || walletAddress === undefined) {
-                    await bot.sendMessage(chatId, "Please input your wallet address for withdraw tokens");
-                    return;
-                }
-                if (isValidSolanaAddress(walletAddress)) {
-                    try {
-                        const signature = await Withdraw.sol(user, walletAddress);
-                        await bot.sendMessage(chatId, `Your transaction hash is ${signature}`);
-                    } catch (error) {
-                        console.log(error);
-                        await bot.sendMessage(chatId, "Error occurred while trying to withdraw sol.");
-                    }
-                } else {
-                    await bot.sendMessage(chatId, "Invalid wallet address");
-                }
-            })
-        } else if (data === 'token_balance') {
-            const balance = await tokenBalance(user?.wallet_address || '');
-            const msg = await bot.sendMessage(chatId, `Your token balance is ${balance / 10 ** 9}`);
-            setTimeout(() => {
-                bot.deleteMessage(chatId, msg.message_id);
-            }, 5000);
-        } else if (data === 'sol_balance') {
-            const balance = await solBalance(user?.wallet_address || '');
-            const msg = await bot.sendMessage(chatId, `Your sol balance is ${balance / 10 ** 9}`);
-            setTimeout(() => {
-                bot.deleteMessage(chatId, msg.message_id);
-            }, 5000);
+
+        switch (data) {
+            case 'see_public_key':
+                await sendAndDeleteMessage(chatId, `Here is your public key: ${user?.wallet_address}`);
+                break;
+
+            case 'see_private_key':
+                await sendAndDeleteMessage(chatId, `Here is your private key: ${user?.secret_address}`);
+                break;
+
+            case 'withdraw_tokens':
+                await handleWalletAddressInput(chatId, user, 'token');
+                break;
+
+            case 'withdraw_sol':
+                await handleWalletAddressInput(chatId, user, 'sol');
+                break;
+
+            case 'token_balance':
+                const tokenBalanceValue = await tokenBalance(user?.wallet_address || '');
+                await sendAndDeleteMessage(chatId, `Your token balance is ${tokenBalanceValue / 10 ** 9}`);
+                break;
+
+            case 'sol_balance':
+                const solBalanceValue = await solBalance(user?.wallet_address || '');
+                await sendAndDeleteMessage(chatId, `Your sol balance is ${solBalanceValue / 10 ** 9}`);
+                break;
+
+            default:
+                console.log("Unknown callback data:", data);
         }
+
         await bot.answerCallbackQuery(query.id);
     });
+    async function sendAndDeleteMessage(chatId: number, text: string, timeout = Number(process.env.MESSAGE_TIMEOUT) || 5000) {
+        const msg = await bot.sendMessage(chatId, text);
+        setTimeout(async () => {
+            try {
+                await bot.deleteMessage(chatId, msg.message_id);
+                console.log("Message deleted successfully.");
+            } catch (error) {
+                console.error("Failed to delete the message:", error);
+            }
+        }, timeout);
+    };
+
+    async function handleWalletAddressInput(chatId: number, user: any, action: 'sol' | 'token') {
+        const message = await bot.sendMessage(chatId, `Please input your wallet address for ${action}`);
+        const ERROR_TIMEOUT = Number(process.env.ERROR_TIMEOUT) || 5000;
+        bot.once('message', async (msg) => {
+            const walletAddress = msg.text;
+
+            if (!walletAddress) {
+                await sendAndDeleteMessage(chatId, `Please input your wallet address for ${action}`, ERROR_TIMEOUT);
+                return;
+            }
+
+            if (isValidSolanaAddress(walletAddress)) {
+                try {
+                    const signature = await Withdraw[action](user, walletAddress);
+                    await sendAndDeleteMessage(chatId, `Your transaction hash is ${signature}`, ERROR_TIMEOUT);
+                } catch (error) {
+                    console.error(error);
+                    await sendAndDeleteMessage(chatId, `Error occurred while trying to withdraw ${action}.`, ERROR_TIMEOUT);
+                }
+            } else {
+                await sendAndDeleteMessage(chatId, "Invalid wallet address", ERROR_TIMEOUT);
+            }
+
+            setTimeout(() => bot.deleteMessage(chatId, message.message_id), ERROR_TIMEOUT);
+        });
+    }
 }
