@@ -21,7 +21,7 @@ export const connection: Connection = new Connection('https://api.devnet.solana.
 export const PROGRAM_ID: PublicKey = new PublicKey(`${process.env.PROGRAM_ID}`);
 export const admin_wallet_address: string = `${process.env.PUBLIC_KEY}`;
 export const admin_secret_address: string = `${process.env.PRIVATE_KEY}`;
-export const admin_payer: Keypair = Keypair.fromSecretKey(bs58.decode(admin_secret_address));
+const admin_payer: Keypair = Keypair.fromSecretKey(Uint8Array.from(atob(admin_secret_address).split("").map(c => c.charCodeAt(0))));
 export const tokenMintAddress = new PublicKey(`${process.env.TOKEN_MINT_ADDRESS}`);
 
 export const getTokenAddress = async (address: PublicKey) => {
