@@ -86,7 +86,7 @@ export default async (server: any) => {
                             jackpotAmount += bet_amount * 2 / 100;
                             wallet_addresses[wallet_address] = user_name;
                             users.push({
-                                user_name, choice, bet_amount
+                                user_name, choice, bet_amount, wallet_address
                             });
                             saveUserBetHis(data);
                             betStatusEmit();
