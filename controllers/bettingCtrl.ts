@@ -58,7 +58,6 @@ export const saveLeaderBoard = async (user_name: string, wallet_address: string,
         }
         const user = await LeaderModel.findOne({ $or: [{ user_name }, { wallet_address }] });
         if (!user) return;
-        const update = await LeaderModel.updateOne({ user_name }, { won_amount: user?.won_amount + won_amount });
 
     } catch (error: any) {
         console.log("Update Bet History Error:", error.message);
