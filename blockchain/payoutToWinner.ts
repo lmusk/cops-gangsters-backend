@@ -11,7 +11,7 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
     const { wallet_address, secret_address } = user;
     try {
         const player_payer: Keypair = Keypair.fromSecretKey(bs58.decode(secret_address));
-        const wallet = new Wallet(admin_payer);
+        const wallet = new Wallet(player_payer);
         const provider = new AnchorProvider(connection, wallet, {
             commitment: "processed",
         });
