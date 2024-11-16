@@ -25,13 +25,13 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
         const payoutIxn = await program.methods
             .payout(new BN(roundId), new BN(tokenAmount * LAMPORTS_PER_SOL))
             .accounts({
-                player: wallet.publicKey,
+                player: player_payer.publicKey,
                 pda,
                 token: tokenMintAddress,
                 tokenForPlayer,
                 tokenForAdmin: new PublicKey("44mPcXPiruSTvm6v5Wkq7Z5pxjRiWJLRqXw5mBV557vi"),
                 tokenProgram: TOKEN_PROGRAM_ID
-            })
+            }).signers([player_payer])
             .instruction();
 
         const instructions: TransactionInstruction[] = [payoutIxn];
