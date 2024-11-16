@@ -44,7 +44,7 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
             skipPreflight: true,
         });
 
-        const confirmation = await connection.getTransaction(tx, { commitment: 'confirmed', maxSupportedTransactionVersion: 1 });
+        const confirmation = await connection.getTransaction(tx, { commitment: 'finalized', maxSupportedTransactionVersion: 1 });
 
         console.log("Payout To Winner Tx:", confirmation, "TX:", tx);
     } catch (error: any) {
