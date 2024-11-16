@@ -10,8 +10,8 @@ import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: number) => {
     const { wallet_address, secret_address } = user;
     try {
-        const player_payer: Keypair = Keypair.fromSecretKey(bs58.decode(secret_address));
-        const wallet = new Wallet(admin_payer);
+         const player_payer: Keypair = Keypair.fromSecretKey(bs58.decode(secret_address));
+        const wallet = new Wallet(player_payer);
         const provider = new AnchorProvider(connection, wallet, {
             commitment: "processed",
         });
@@ -19,7 +19,7 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
         const program = new Program(IDL as Idl, PROGRAM_ID, provider);
         const tokenForPlayer = await getAssociatedTokenAddress(
             tokenMintAddress,
-            player_payer.publicKey
+            new PublicKey(wallet_address)
         );
 
         const payoutIxn = await program.methods
@@ -31,7 +31,7 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
                 tokenForPlayer,
                 tokenForAdmin: new PublicKey("44mPcXPiruSTvm6v5Wkq7Z5pxjRiWJLRqXw5mBV557vi"),
                 tokenProgram: TOKEN_PROGRAM_ID
-            }).signers([player_payer])
+            })
             .instruction();
 
         const instructions: TransactionInstruction[] = [payoutIxn];
@@ -42,7 +42,6 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
             instructions,
         }).compileToV0Message();
         let transaction = new VersionedTransaction(message);
-        // transaction.sign([admin_payer, player_payer]);
         let signedTxn = await wallet.signTransaction(transaction);
         let tx = await connection.sendTransaction(signedTxn, {
             skipPreflight: true,
