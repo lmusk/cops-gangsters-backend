@@ -19,7 +19,7 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
         const program = new Program(IDL as Idl, PROGRAM_ID, provider);
         const tokenForPlayer = await getAssociatedTokenAddress(
             tokenMintAddress,
-            new PublicKey(wallet_address)
+            player_payer.publicKey
         );
 
         const payoutIxn = await program.methods
