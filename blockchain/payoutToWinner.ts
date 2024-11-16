@@ -5,24 +5,27 @@ import { Program, AnchorProvider, BN, Wallet, Idl } from "@coral-xyz/anchor";
 import IDL from "./idl.json";
 import { TOKEN_PROGRAM_ID, getAssociatedTokenAddress } from "@solana/spl-token";
 import { IUser } from "../models/User";
+import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 
 export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: number) => {
-    const { wallet_address } = user;
+    const { wallet_address, secret_address } = user;
     try {
-        const wallet = new Wallet(admin_payer);
+        const player_payer: Keypair = Keypair.fromSecretKey(bs58.decode(secret_address));
+        const wallet = new Wallet(player_payer);
         const provider = new AnchorProvider(connection, wallet, {
             commitment: "processed",
         });
-        const program = new Program(IDL as Idl, PROGRAM_ID, provider);
         const pda = await getPDAAdress();
+        const program = new Program(IDL as Idl, PROGRAM_ID, provider);
         const tokenForPlayer = await getAssociatedTokenAddress(
             tokenMintAddress,
             new PublicKey(wallet_address)
         );
-        const payoutIxn = await program.methods
+
+        const placeBetIxn = await program.methods
             .payout(new BN(roundId), new BN(tokenAmount * LAMPORTS_PER_SOL))
             .accounts({
-                player: wallet_address,
+                player: player_payer.publicKey,
                 pda,
                 token: tokenMintAddress,
                 tokenForPlayer,
@@ -31,7 +34,7 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
             })
             .instruction();
 
-        const instructions: TransactionInstruction[] = [payoutIxn];
+        const instructions: TransactionInstruction[] = [placeBetIxn];
         let blockhash = await connection.getLatestBlockhash();
         let message = new TransactionMessage({
             payerKey: wallet.publicKey,
