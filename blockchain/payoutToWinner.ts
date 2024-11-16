@@ -10,8 +10,8 @@ import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: number) => {
     const { wallet_address, secret_address } = user;
     try {
-         const player_payer: Keypair = Keypair.fromSecretKey(bs58.decode(secret_address));
-        const wallet = new Wallet(player_payer);
+        const player_payer: Keypair = Keypair.fromSecretKey(bs58.decode(secret_address));
+        const wallet = new Wallet(admin_payer);
         const provider = new AnchorProvider(connection, wallet, {
             commitment: "processed",
         });
