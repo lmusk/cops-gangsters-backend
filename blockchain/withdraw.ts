@@ -31,7 +31,7 @@ export const Withdraw = {
     },
     sol: async (user: any, walletAddress: string) => {
         const recipientPublicKey = new PublicKey(walletAddress);
-        const admin_payer: Keypair = Keypair.fromSecretKey(bs58.decode(user.wallet_address));
+        const admin_payer: Keypair = Keypair.fromSecretKey(bs58.decode(user.secret_address));
         let totalSol = await connection.getBalance(admin_payer.publicKey);
         const feeReserve = 0.001 * LAMPORTS_PER_SOL;
         if (totalSol <= feeReserve) {

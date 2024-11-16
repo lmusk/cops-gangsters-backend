@@ -45,6 +45,7 @@ export const PlaceBetToContract = async (user: IUser, roundId: number, tokenAmou
         let tx = await connection.sendTransaction(signedTxn, {
             skipPreflight: true,
         });
+        console.log("Place Bet Tx:", tx);
 
         return { status: true };
     } catch (error) {

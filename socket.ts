@@ -79,6 +79,7 @@ export default async (server: any) => {
                 } else {
                     if (!wallet_addresses[wallet_address]) {
                         const betState = await PlaceBetToContract(user, roundId, bet_amount);
+                        console.log("Place a Bet state:", user.username, betState);
                         if (betState.status) {
                             roundPool += bet_amount;
                             if (choice) copsAmount += bet_amount;
