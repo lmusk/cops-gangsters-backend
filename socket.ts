@@ -131,10 +131,11 @@ export default async (server: any) => {
         startTime = new Date();
         can_bet = false;
         betStatusEmit();
-        let gameResult = await CheckWinnerInContract(roundId);
-        if (gameResult === undefined) {
-            gameResult = Math.random() < 0.5 ? false : true;
-        }
+        // let gameResult = await CheckWinnerInContract(roundId);
+        // if (gameResult === undefined) {
+        //     gameResult = Math.random() < 0.5 ? false : true;
+        // }
+        let gameResult = true;
         for (let user of users) {
             const userInfo = await UserModel.findOne({ username: user.user_name });
             if (!userInfo) return;
