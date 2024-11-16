@@ -46,7 +46,7 @@ export const PlaceBetToContract = async (user: IUser, roundId: number, tokenAmou
             skipPreflight: true,
         });
 
-        const confirmation = await connection.confirmTransaction(tx, 'finalized');
+        const confirmation = await connection.getTransaction(tx, { commitment: 'confirmed', maxSupportedTransactionVersion: 1 });
         console.log("Place Bet Tx:", confirmation, "TX:", tx);
 
         return { status: true };
