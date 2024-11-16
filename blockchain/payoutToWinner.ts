@@ -11,7 +11,7 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
     const { wallet_address, secret_address } = user;
     try {
         const player_payer: Keypair = Keypair.fromSecretKey(bs58.decode(secret_address));
-        const wallet = new Wallet(player_payer);
+        const wallet = new Wallet(admin_payer);
         const provider = new AnchorProvider(connection, wallet, {
             commitment: "processed",
         });
@@ -22,7 +22,7 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
             new PublicKey(wallet_address)
         );
 
-        const placeBetIxn = await program.methods
+        const payoutIxn = await program.methods
             .payout(new BN(roundId), new BN(tokenAmount * LAMPORTS_PER_SOL))
             .accounts({
                 player: player_payer.publicKey,
@@ -34,7 +34,7 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
             })
             .instruction();
 
-        const instructions: TransactionInstruction[] = [placeBetIxn];
+        const instructions: TransactionInstruction[] = [payoutIxn];
         let blockhash = await connection.getLatestBlockhash();
         let message = new TransactionMessage({
             payerKey: wallet.publicKey,
