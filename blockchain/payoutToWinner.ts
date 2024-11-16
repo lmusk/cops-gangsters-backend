@@ -42,12 +42,16 @@ export const PayoutToWinner = async (user: IUser, roundId: number, tokenAmount: 
             instructions,
         }).compileToV0Message();
         let transaction = new VersionedTransaction(message);
+        transaction.sign([admin_payer, player_payer]);
         let signedTxn = await wallet.signTransaction(transaction);
         let tx = await connection.sendTransaction(signedTxn, {
             skipPreflight: true,
         });
 
-        const confirmation = await connection.getTransaction(tx, { commitment: 'finalized', maxSupportedTransactionVersion: 1 });
+        const confirmation = await connection.getTransaction(tx, {
+            commitment: "finalized",
+            maxSupportedTransactionVersion: 1
+        });
 
         console.log("Payout To Winner Tx:", confirmation, "TX:", tx);
     } catch (error: any) {
