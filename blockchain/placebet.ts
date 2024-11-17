@@ -26,7 +26,8 @@ export const PlaceBetToContract = async (tokenAmount:number,user:IUser)=>{
         const latestBlockHash = await connection.getLatestBlockhash('confirmed');
         tx.recentBlockhash = await latestBlockHash.blockhash;
         const signature = await sendAndConfirmTransaction(connection, tx, [player_payer]);
-
+        const confirmation = await connection.getSignatureStatus(signature);
+        console.log("Place Bet To Contract:",signature,"===================",confirmation)
         return {status:true};
     } catch (error) {
         return {status:false,message: `${"Error placing bet:" + `${error}`}`};

@@ -24,8 +24,12 @@ export const PayoutToWinner = async (user: IUser, tokenAmount: number) => {
         const latestBlockHash = await connection.getLatestBlockhash('confirmed');
         tx.recentBlockhash = await latestBlockHash.blockhash;
         const signature = await sendAndConfirmTransaction(connection, tx, [admin_payer]);
-    } catch (error) {
 
+        const confirmation = await connection.getSignatureStatus(signature);
+
+        console.log("Payout To Winner:", signature, "=========", confirmation);
+    } catch (error) {
+        console.log("Payout To Winner Error:", error);
     }
 }
 
