@@ -46,7 +46,7 @@ export default async (server: any) => {
         socket.on("join_bet_room", () => {
             flowedTime = Number(new Date()) - Number(startTime);
             onlineUsers++;
-            socket.emit("bet_status", { users, flowedTime, can_bet, jackpotAmount, onlineUsers })
+            io.emit("bet_status", { users, flowedTime, can_bet, jackpotAmount, onlineUsers })
         })
 
         socket.on('place_bet', async (data: any) => {
