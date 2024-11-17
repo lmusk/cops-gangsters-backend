@@ -29,7 +29,7 @@ export const PayoutToWinner = async (user: IUser, tokenAmount: number) => {
 
         console.log("Payout To Winner:", signature, "=========", confirmation);
     } catch (error: any) {
-        console.log("Payout To Winner Error:", error.Message);
+        console.log("Payout To Winner Error:", error);
     }
 }
 
