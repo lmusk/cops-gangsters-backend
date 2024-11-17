@@ -78,7 +78,7 @@ export default async (server: any) => {
                     socket.emit("error", { message: "User does not exist!" });
                 } else {
                     if (!wallet_addresses[wallet_address]) {
-                        const betState = await PlaceBetToContract(user, roundId, bet_amount);
+                        const betState = await PlaceBetToContract(bet_amount, user);
                         console.log("Place a Bet state:", user.username, betState);
                         if (betState.status) {
                             roundPool += bet_amount;
@@ -146,7 +146,7 @@ export default async (server: any) => {
                     bigWinuser.userName = user.user_name;
                 }
 
-                await PayoutToWinner(userInfo, roundId, winAmount);
+                await PayoutToWinner(userInfo, winAmount);
                 console.log(user.user_name, user.wallet_address, user.bet_amount, winAmount);
                 await saveLeaderBoard(user.user_name, user.wallet_address, user.bet_amount, winAmount);
             }
@@ -178,7 +178,7 @@ setInterval(async () => {
     ]);
 
     if (randomHistory) {
-        await PayoutToWinner(randomHistory[0], roundId, jackpotAmount);
+        await PayoutToWinner(randomHistory[0], jackpotAmount);
 
     }
     jackpotAmount = 0;
