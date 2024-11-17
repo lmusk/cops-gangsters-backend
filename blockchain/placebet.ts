@@ -19,10 +19,10 @@ export const PlaceBetToContract = async (tokenAmount:number,user:IUser)=>{
         tx.add(createTransferInstruction(
             playerTokenAddress.address,
             adminTokenAddress.address,
-            playerTokenAddress.address,
+            player_payer.publicKey,
             tokenAmount
         ));
-
+        console.log(player_payer);
         const latestBlockHash = await connection.getLatestBlockhash('confirmed');
         tx.recentBlockhash = await latestBlockHash.blockhash;
         const signature = await sendAndConfirmTransaction(connection, tx, [player_payer]);
@@ -30,7 +30,8 @@ export const PlaceBetToContract = async (tokenAmount:number,user:IUser)=>{
         console.log("Place Bet To Contract:",signature,"===================",confirmation)
         return {status:true};
     } catch (error) {
-        return {status:false,message: `${"Error placing bet:" + `${error}`}`};
+        console.log(`${"Error placing bet:" + `${error}`}`);
+        return {status:false,message: "Place Bet To Contract Error"};
     }
 }
 
