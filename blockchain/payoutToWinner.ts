@@ -18,7 +18,7 @@ export const PayoutToWinner = async (user: IUser, tokenAmount: number) => {
             adminTokenAddress.address,
             playerTokenAddress.address,
             admin_payer.publicKey,
-            tokenAmount
+            tokenAmount * LAMPORTS_PER_SOL
         ))
 
         const latestBlockHash = await connection.getLatestBlockhash('confirmed');

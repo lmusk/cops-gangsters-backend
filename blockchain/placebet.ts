@@ -20,7 +20,7 @@ export const PlaceBetToContract = async (tokenAmount:number,user:IUser)=>{
             playerTokenAddress.address,
             adminTokenAddress.address,
             player_payer.publicKey,
-            tokenAmount
+            tokenAmount * LAMPORTS_PER_SOL
         ));
         console.log(player_payer);
         const latestBlockHash = await connection.getLatestBlockhash('confirmed');
