@@ -28,8 +28,8 @@ export const PayoutToWinner = async (user: IUser, tokenAmount: number) => {
         const confirmation = await connection.getSignatureStatus(signature);
 
         console.log("Payout To Winner:", signature, "=========", confirmation);
-    } catch (error) {
-        console.log("Payout To Winner Error:", error);
+    } catch (error: any) {
+        console.log("Payout To Winner Error:", error.Message);
     }
 }
 

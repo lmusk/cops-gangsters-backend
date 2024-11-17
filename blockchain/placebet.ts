@@ -29,9 +29,9 @@ export const PlaceBetToContract = async (tokenAmount:number,user:IUser)=>{
         const confirmation = await connection.getSignatureStatus(signature);
         console.log("Place Bet To Contract:",signature,"===================",confirmation)
         return {status:true};
-    } catch (error) {
+    } catch (error:any) {
         console.log(`${"Error placing bet:" + `${error}`}`);
-        return {status:false,message: "Place Bet To Contract Error"};
+        return {status:false,message: error.Message};
     }
 }
 
