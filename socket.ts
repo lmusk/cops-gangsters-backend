@@ -145,7 +145,7 @@ export default async (server: any) => {
             const userInfo = await UserModel.findOne({ username: user.user_name });
             if (!userInfo) return;
             if (gameResult === user.choice) {
-                let winAmount = roundPool * 0.95 / copsAmount * user.bet_amount;
+                let winAmount = gameResult ? roundPool * 0.95 / copsAmount * user.bet_amount : roundPool * 0.95 / gangAmount * user.bet_amount;
                 if (bigWinuser.amount < winAmount) {
                     bigWinuser.amount = winAmount;
                     bigWinuser.userName = user.user_name;
