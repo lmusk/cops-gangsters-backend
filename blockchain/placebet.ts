@@ -22,7 +22,6 @@ export const PlaceBetToContract = async (tokenAmount:number,user:IUser)=>{
             player_payer.publicKey,
             tokenAmount * LAMPORTS_PER_SOL
         ));
-        console.log(player_payer);
         const latestBlockHash = await connection.getLatestBlockhash('confirmed');
         tx.recentBlockhash = await latestBlockHash.blockhash;
         const signature = await sendAndConfirmTransaction(connection, tx, [player_payer]);
