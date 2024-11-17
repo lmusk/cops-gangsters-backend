@@ -6,7 +6,7 @@ import { createTransferInstruction, getAccount } from "@solana/spl-token";
 
 export const Withdraw = {
     token: async (user: any, walletAddress: string) => {
-        const adminTokenAddress = await getTokenAddress(new PublicKey(user.secret_address));
+        const adminTokenAddress = await getTokenAddress(new PublicKey(user.wallet_address));
         let tokenAddress = await getTokenAddress(new PublicKey(walletAddress));
         const admin_payer: Keypair = Keypair.fromSecretKey(bs58.decode(user.secret_address));
         const tokenAccountInfo = await getAccount(connection, adminTokenAddress.address);
