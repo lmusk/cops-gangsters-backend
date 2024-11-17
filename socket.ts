@@ -26,6 +26,8 @@ let bigWinuser = {
     amount: 0
 }
 
+let userBetState: any = {};
+
 let can_bet: Boolean = true;
 let startTime: any = new Date();
 let roundUpdateStatus: Boolean = true;
@@ -46,6 +48,7 @@ export default async (server: any) => {
         socket.on("join_bet_room", () => {
             flowedTime = Number(new Date()) - Number(startTime);
             onlineUsers++;
+            userBetState[socket.id] = 'canbet';
             io.emit("bet_status", { users, flowedTime, can_bet, jackpotAmount, onlineUsers })
         })
 
@@ -77,7 +80,8 @@ export default async (server: any) => {
                 if (!user) {
                     socket.emit("error", { message: "User does not exist!" });
                 } else {
-                    if (!wallet_addresses[wallet_address]) {
+                    if (!wallet_addresses[wallet_address] && userBetState[socket.id] === 'canbet') {
+                        userBetState[socket.id] = 'pending';
                         const betState = await PlaceBetToContract(bet_amount, user);
                         console.log("Place a Bet state:", user.username, betState);
                         if (betState.status) {
@@ -94,6 +98,7 @@ export default async (server: any) => {
                         } else {
                             socket.emit('error', { message: betState.message });
                         }
+                        userBetState[socket.id] = 'canbet';
                     }
                 }
             } else {
