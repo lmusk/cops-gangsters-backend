@@ -27,10 +27,13 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.7",
     "@types/node-telegram-bot-api": "^0.64.7",
+    "@types/twit": "^2.2.35",
     "bs58": "^6.0.0",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
     "node-telegram-bot-api": "^0.66.0",
-    "socket.io": "^4.8.0"
+    "socket.io": "^4.8.0",
+    "tiktok-live-connector": "^1.2.0",
+    "twit": "^2.2.11"
   }
 }

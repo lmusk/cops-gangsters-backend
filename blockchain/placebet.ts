@@ -30,7 +30,7 @@ export const PlaceBetToContract = async (tokenAmount:number,user:IUser)=>{
         return {status:true};
     } catch (error:any) {
         console.log(`${"Error placing bet:" + `${error}`}`);
-        return {status:false,message: error.message};
+        return {status:false,message: "You don't have enough sol balance!"};
     }
 }
 

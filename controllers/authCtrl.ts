@@ -83,7 +83,7 @@ const authController = {
     },
     updateProfile: async (req: Request, res: Response) => {
         try {
-            const { username, phone_num, email, facebook, instagram, twitter } = req.body;
+            const { username, phone_num, email, facebook, instagram, twitter, tiktok } = req.body;
             if (username === "" || !username) res.status(400).send({ message: "UserName is required" });
             if (email !== "" && !isValidEmail(email)) res.status(400).send({ message: "Email validation Error" });
             await User.updateOne({ username }, {
@@ -92,7 +92,7 @@ const authController = {
                 facebook,
                 instagram,
                 twitter
-            })
+            });
             res.status(200).json({ message: "Updated Successfully" });
         } catch (error: any) {
             console.log("Update Profile Error:", error.message);

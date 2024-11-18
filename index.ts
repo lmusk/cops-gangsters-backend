@@ -6,11 +6,13 @@ import rootRouter from './routes';
 import socketServer from './socket';
 import TelegramBot from "node-telegram-bot-api";
 import { Bot } from './telegram';
+import { Tiktok } from './tiktok';
 
 dotenv.config();
 const telegramToken = process.env.TELEGRAM_TOKEN || '';
 const bot = new TelegramBot(telegramToken, { polling: true });
 
+// Tiktok();
 Bot(bot);
 
 const app = express();
