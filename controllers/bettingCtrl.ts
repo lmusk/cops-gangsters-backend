@@ -46,7 +46,7 @@ export const saveUserBetHis = async (data: any) => {
     }
 }
 
-export const saveLeaderBoard = async (user_name: string, wallet_address: string, bet_amount: number, won_amount: number) => {
+export const saveLeaderBoard = async (user_name: string, wallet_address: string, bet_amount: number, won_amount: number, avatar_url: string) => {
     try {
         let existReader = await LeaderModel.findOne({ $or: [{ wallet_address }, { user_name }] });
         if (existReader) {
@@ -54,7 +54,7 @@ export const saveLeaderBoard = async (user_name: string, wallet_address: string,
             existReader.won_amount += won_amount;
             existReader.save();
         } else {
-            LeaderModel.create({ wallet_address, user_name, bet_amount, won_amount });
+            LeaderModel.create({ wallet_address, user_name, bet_amount, won_amount,avatar_url });
         }
         const user = await LeaderModel.findOne({ $or: [{ user_name }, { wallet_address }] });
         if (!user) return;

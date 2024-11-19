@@ -152,8 +152,7 @@ export default async (server: any) => {
                 }
 
                 await PayoutToWinner(userInfo, winAmount);
-                console.log(user.user_name, user.wallet_address, user.bet_amount, winAmount);
-                await saveLeaderBoard(user.user_name, user.wallet_address, user.bet_amount, winAmount);
+                await saveLeaderBoard(user.user_name, user.wallet_address, user.bet_amount, winAmount, userInfo.avatar_url);
             }
         }
 

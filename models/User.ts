@@ -6,6 +6,7 @@ export interface IUser extends Document {
   wallet_address: string
   secret_address: string
   phone_num: string
+  avatar_url: string
   tiktok: string
   twitter: string
   instagram: string
@@ -19,6 +20,7 @@ const userSchema: Schema = new Schema<IUser>({
   username: { type: String, required: true },
   wallet_address: { type: String, required: true },
   secret_address: { type: String },
+  avatar_url: { type: String },
   tiktok: { type: String },
   instagram: { type: String },
   twitter: { type: String },
