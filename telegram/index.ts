@@ -132,7 +132,7 @@ export const Bot = async (bot: TelegramBot) => {
                     ],
                     [
                         {
-                            text: 'My wallet balance',
+                            text: 'My Wallet balance',
                             callback_data: 'wallet_balance'
                         }
                     ],
@@ -168,7 +168,9 @@ export const Bot = async (bot: TelegramBot) => {
     }
 
     async function sendAndDeleteMessage(chatId: number, text: string, timeout = Number(process.env.MESSAGE_TIMEOUT) || 5000) {
-        const msg = await bot.sendMessage(chatId, text);
+        const msg = await bot.sendMessage(chatId, text, {
+            parse_mode: 'HTML'
+        });
         setTimeout(async () => {
             try {
                 await bot.deleteMessage(chatId, msg.message_id);
