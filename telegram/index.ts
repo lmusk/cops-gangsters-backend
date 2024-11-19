@@ -1,4 +1,4 @@
-import TelegramBot, { CallbackQuery } from "node-telegram-bot-api";
+import TelegramBot, { CallbackQuery, ChatId, Message } from "node-telegram-bot-api";
 
 import TelegramUserModel from "../models/TelegramUser";
 import { isValidSolanaAddress } from "../utils";
@@ -44,76 +44,21 @@ export const Bot = async (bot: TelegramBot) => {
     });
 
     bot.onText(/\/start/, async (msg) => {
-        const chatId = msg.chat.id;
-        const miniAppImageUrl = 'https://ibb.co/jZdDdMd';
-        const miniAppLink = 'https://stage.blad.cash/';
-        let description = 'A wallet has been created for you loaded with 1000 FREE blad tokens, and where you can send more blad tokens you buy. \n\n Transfer to';
-        const userInfo = await User.findOne({ username: msg.from?.username });
-        if (!userInfo) {
-            const createWallet = await createSolanaWallet();
-            if (!msg.from?.username) return bot.sendMessage(chatId, "Please add your username!");
-            await User.create({
-                username: msg.from?.username,
-                phone_num: '',
-                email: '',
-                wallet_address: createWallet.publicKey,
-                secret_address: createWallet.secretKey,
-            });
-            description = description + ' ' + createWallet.publicKey;
-        } else {
-            description = description + ' ' + userInfo.wallet_address;
-        }
-
-        const options = {
+        const generateWalletOption = {
             reply_markup: {
                 inline_keyboard: [
                     [
                         {
-                            text: 'See public key',
-                            callback_data: 'see_public_key'
-                        },
-                        {
-                            text: 'See private key',
-                            callback_data: 'see_private_key'
-                        }
-                    ],
-                    [
-                        {
-                            text: 'Token Balance',
-                            callback_data: 'token_balance'
-                        },
-                        {
-                            text: 'Sol Balance',
-                            callback_data: 'sol_balance'
-                        }
-                    ],
-                    [
-                        {
-                            text: 'Withdraw Tokens',
-                            callback_data: 'withdraw_tokens'
-                        },
-                        {
-                            text: 'Withdraw Sol',
-                            callback_data: 'withdraw_sol'
-                        }
-                    ],
-                    [
-                        {
-                            text: 'I understand',
-                            web_app: {
-                                url: miniAppLink // This URL will open inside Telegram
-                            }
+                            text: 'Generate Wallet',
+                            callback_data: 'generate_wallet'
                         }
                     ],
                 ]
             }
-        };
+        }
 
-        bot.sendPhoto(chatId, miniAppImageUrl, {
-            caption: description,
-            reply_markup: options.reply_markup
-        }).catch((error: any) => {
-            console.error('Error sending the image:', error.message);
+        bot.sendMessage(msg.chat.id, "Welcome to our Betting Game!", {
+            reply_markup: generateWalletOption.reply_markup
         });
     });
 
@@ -126,12 +71,12 @@ export const Bot = async (bot: TelegramBot) => {
         const user = await User.findOne({ username: query.from?.username });
 
         switch (data) {
-            case 'see_public_key':
-                await sendAndDeleteMessage(chatId, `Here is your public key: ${user?.wallet_address}`);
+            case 'generate_wallet':
+                await startGame(query.message);
                 break;
 
             case 'see_private_key':
-                await sendAndDeleteMessage(chatId, `Here is your private key: ${user?.secret_address}`);
+                await sendAndDeleteMessage(chatId, `🚨 <b>Heads Up! Secure Your Private Key!</b> 🚨\nYou've got <b>20 seconds</b> to save your private key. This is your exclusive access to your wallet - keep it <b>locked down</b> and <b>never share</b> it. Store it safely to maintain your <b>BLAD dominance.</b> 🗝️🔒 \nPrivate key: ${user?.secret_address}`);
                 break;
 
             case 'withdraw_tokens':
@@ -142,14 +87,10 @@ export const Bot = async (bot: TelegramBot) => {
                 await handleWalletAddressInput(chatId, user, 'sol');
                 break;
 
-            case 'token_balance':
+            case 'wallet_balance':
                 const tokenBalanceValue = await tokenBalance(user?.wallet_address || '');
-                await sendAndDeleteMessage(chatId, `Your token balance is ${tokenBalanceValue / 10 ** 9}`);
-                break;
-
-            case 'sol_balance':
                 const solBalanceValue = await solBalance(user?.wallet_address || '');
-                await sendAndDeleteMessage(chatId, `Your sol balance is ${solBalanceValue / 10 ** 9}`);
+                await sendAndDeleteMessage(chatId, `<b>$SOL balance:</b> ${tokenBalanceValue / 10 ** 9} \n<b>$BLAD balance:</b> ${solBalanceValue / 10 ** 9}`);
                 break;
 
             default:
@@ -158,6 +99,74 @@ export const Bot = async (bot: TelegramBot) => {
 
         await bot.answerCallbackQuery(query.id);
     });
+
+    async function startGame(msg: Message) {
+        const chatId = msg.chat.id;
+        const miniAppImageUrl = 'https://ibb.co/jZdDdMd';
+        const miniAppLink = 'https://stage.blad.cash/';
+        let description = '🎮 <b>Welcome to the <span style="color:#04359D">$BLAD</span> GAME!</b> 👮‍🩸\n\n ⚔️ <b>Blood spills, chaos reigns, and tokens flow!</b> Your wallet is locked, loaded, and preloaded with <b>10,000 FREE BLAD tokens</b> to launch you into the ultimate PvP battleground! 💰✨\n 💡 <b>Your Wallet Address:</b> <i>(Your unique SOL wallet address)</i>\n';
+        const userInfo = await User.findOne({ username: msg.from?.username });
+        if (!userInfo) {
+            const createWallet = await createSolanaWallet();
+            if (!msg.from?.username) return bot.sendMessage(chatId, "Please add your username!");
+            await User.create({
+                username: msg.from?.username,
+                phone_num: '',
+                email: '',
+                wallet_address: createWallet.publicKey,
+                secret_address: createWallet.secretKey,
+            });
+            description = description + `${createWallet.publicKey}\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
+        } else {
+            description = description + `${userInfo.wallet_address}\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
+        }
+
+        const options = {
+            reply_markup: {
+                inline_keyboard: [
+                    [
+                        {
+                            text: 'Private key',
+                            callback_data: 'see_private_key'
+                        }
+                    ],
+                    [
+                        {
+                            text: 'My wallet balance',
+                            callback_data: 'wallet_balance'
+                        }
+                    ],
+                    [
+                        {
+                            text: 'Withdraw BLAD',
+                            callback_data: 'withdraw_tokens'
+                        },
+                        {
+                            text: 'Withdraw SOL',
+                            callback_data: 'withdraw_sol'
+                        }
+                    ],
+                    [
+                        {
+                            text: 'Lets Battle!⚔️',
+                            web_app: {
+                                url: miniAppLink
+                            }
+                        }
+                    ],
+                ]
+            }
+        };
+
+        bot.sendPhoto(chatId, miniAppImageUrl, {
+            caption: description,
+            reply_markup: options.reply_markup,
+            parse_mode: 'HTML'
+        }).catch((error: any) => {
+            console.error('Error sending the image:', error.message);
+        });
+    }
+
     async function sendAndDeleteMessage(chatId: number, text: string, timeout = Number(process.env.MESSAGE_TIMEOUT) || 5000) {
         const msg = await bot.sendMessage(chatId, text);
         setTimeout(async () => {
@@ -177,7 +186,7 @@ export const Bot = async (bot: TelegramBot) => {
             const walletAddress = msg.text;
 
             if (!walletAddress) {
-                await sendAndDeleteMessage(chatId, `Please input your wallet address for ${action}`, ERROR_TIMEOUT);
+                await sendAndDeleteMessage(chatId, `Enther the ${action} wallet address you wish to transfer to`, ERROR_TIMEOUT);
                 return;
             }
 
