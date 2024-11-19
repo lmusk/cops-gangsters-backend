@@ -4,6 +4,7 @@ import LeaderModel from '../models/Leader'
 import GameRound from '../models/GameRound';
 import Config from '../models/Config';
 import { isValidString, isValidNumber } from '../validator/root';
+import { solBalance, tokenBalance } from '../blockchain';
 
 export const getTimeData = async (req: Request, res: Response) => {
     try {
@@ -19,6 +20,17 @@ export const getLeaderBoard = async (req: Request, res: Response) => {
     try {
         const result = await LeaderModel.find().sort({ won_amount: -1 }).limit(10);
         res.status(200).json({ result });
+    } catch (error) {
+        res.status(500).json({ msg: 'Interval Server Error' });
+    }
+}
+
+export const getBalances = async (req: Request, res: Response) => {
+    try {
+        const { wallet_address } = req.body;
+        const sol_balance = await solBalance(wallet_address);
+        const token_balance = await tokenBalance(wallet_address);
+        res.status(200).json({ sol_balance, token_balance });
     } catch (error) {
         res.status(500).json({ msg: 'Interval Server Error' });
     }
@@ -54,7 +66,7 @@ export const saveLeaderBoard = async (user_name: string, wallet_address: string,
             existReader.won_amount += won_amount;
             existReader.save();
         } else {
-            LeaderModel.create({ wallet_address, user_name, bet_amount, won_amount,avatar_url });
+            LeaderModel.create({ wallet_address, user_name, bet_amount, won_amount, avatar_url });
         }
         const user = await LeaderModel.findOne({ $or: [{ user_name }, { wallet_address }] });
         if (!user) return;
