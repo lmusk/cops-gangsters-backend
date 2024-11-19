@@ -104,7 +104,7 @@ export const Bot = async (bot: TelegramBot) => {
         const chatId = msg.chat.id;
         const miniAppImageUrl = 'https://ibb.co/jZdDdMd';
         const miniAppLink = 'https://stage.blad.cash/';
-        let description = '🎮 <b>Welcome to the $BLAD GAME!</b> 👮‍🩸\n\n ⚔️ <b>Blood spills, chaos reigns, and tokens flow!</b> Your wallet is locked, loaded, and preloaded with <b>10,000 FREE BLAD tokens</b> to launch you into the ultimate PvP battleground! 💰✨\n 💡 <b>Your Wallet Address:</b> <i>(Your unique SOL wallet address)</i>\n';
+        let description = '🎮 <b>Welcome to the $BLAD GAME!</b> 👮‍🩸\n\n ⚔️ <b>Blood spills, chaos reigns, and tokens flow!</b>\nYour wallet is locked, loaded, and preloaded with <b>10,000 FREE BLAD tokens</b> to launch you into the ultimate PvP battleground! 💰✨\n 💡 <b>Your Wallet Address:</b> <i>(Your unique SOL wallet address)</i>\n';
         const userInfo = await User.findOne({ username: msg.from?.username });
         if (!userInfo) {
             const createWallet = await createSolanaWallet();
@@ -116,9 +116,9 @@ export const Bot = async (bot: TelegramBot) => {
                 wallet_address: createWallet.publicKey,
                 secret_address: createWallet.secretKey,
             });
-            description = description + `${createWallet.publicKey}\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
+            description = description + `${createWallet.publicKey}\n\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
         } else {
-            description = description + `${userInfo.wallet_address}\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
+            description = description + `${userInfo.wallet_address}\n\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
         }
 
         const options = {
