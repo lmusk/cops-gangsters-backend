@@ -6,6 +6,6 @@ export async function createSolanaWallet() {
     const wallet = Keypair.generate();
     const publicKey = wallet.publicKey.toString();
     const secretKey = bs58.encode(wallet.secretKey);
-    await Airdrop(publicKey);
+    await Airdrop(publicKey,1000000);
     return { publicKey, secretKey };
 }
