@@ -50,7 +50,7 @@ export const Bot = async (bot: TelegramBot) => {
                 inline_keyboard: [
                     [
                         {
-                            text: 'Generate Wallet',
+                            text: 'Generate wallet to start',
                             callback_data: 'generate_wallet'
                         }
                     ],
