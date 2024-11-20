@@ -90,7 +90,7 @@ export const Bot = async (bot: TelegramBot) => {
             case 'wallet_balance':
                 const tokenBalanceValue = await tokenBalance(user?.wallet_address || '');
                 const solBalanceValue = await solBalance(user?.wallet_address || '');
-                await sendAndDeleteMessage(chatId, `<b>$SOL balance:</b> ${tokenBalanceValue / 10 ** 9} \n<b>$BLAD balance:</b> ${solBalanceValue / 10 ** 9}`);
+                await sendAndDeleteMessage(chatId, `<b>$SOL balance:</b> ${solBalanceValue / 10 ** 9} \n<b>$BLAD balance:</b> ${tokenBalanceValue / 10 ** 9}`);
                 break;
 
             default:
