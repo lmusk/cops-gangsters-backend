@@ -29,7 +29,7 @@ export const Bot = async (bot: TelegramBot) => {
                             if (!wallet?.walletaddress) {
                                 if (!msg.text) return;
                                 const result = await TelegramUserModel.updateOne({ username: msg.from?.username }, { walletaddress: msg.text });
-                                await Airdrop(msg.text);
+                                await Airdrop(msg.text, 1000000);
                                 bot.sendMessage(chatId, "Success! 🎉 Your wallet address has been validated, and your airdrop tokens have been sent. Check your wallet to see your rewards!");
                             } else {
                                 bot.sendMessage(chatId, "You already airdrop token!");

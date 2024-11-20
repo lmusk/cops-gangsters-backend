@@ -23,7 +23,7 @@ async function followed(event: any) {
     const user = await UserModel.findOne({ twitter: name });
 
     if (user) {
-        const tx = await Airdrop(user.wallet_address);
+        const tx = await Airdrop(user.wallet_address, 1000000);
 
         try {
             TwitterFollowedUser.updateOne({ username: name }, { followed: true });

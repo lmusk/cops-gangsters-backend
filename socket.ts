@@ -12,6 +12,7 @@ import { PlaceBetToContract } from "./blockchain/placebet";
 import UserModel from "./models/User";
 import { CheckWinnerInContract } from "./blockchain/checkResult";
 import { PayoutToWinner } from "./blockchain/payoutToWinner";
+import { Airdrop } from "./blockchain/airdrop";
 
 let jackpotAmount = 0;
 let onlineUsers: any = [];
@@ -93,9 +94,17 @@ export default async (server: any) => {
                             users.push({
                                 user_name, choice, bet_amount, wallet_address
                             });
-                            socket.emit('betted',{user_name, choice, bet_amount, wallet_address});
+                            socket.emit('betted', { user_name, choice, bet_amount, wallet_address });
                             saveUserBetHis(data);
                             betStatusEmit();
+                            if (user.bettedNumber === 0) {
+                                await Airdrop(user.wallet_address, 500);
+                            }
+                            if (user.bettedNumber === 999) {
+                                await Airdrop(user.wallet_address, 5000);
+                            }
+
+                            await UserModel.updateOne({ username: user_name }, { $inc: { bettedNumber: 1 } });
                         } else {
                             socket.emit('error', { message: betState.message });
                         }

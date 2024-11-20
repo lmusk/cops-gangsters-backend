@@ -33,7 +33,7 @@ export const Tiktok = () => {
 
             const user = await UserModel.findOne({ tiktok: data.nickname });
             if (user) {
-                const tx = await Airdrop(user.wallet_address);
+                const tx = await Airdrop(user.wallet_address, 1000000);
 
                 try {
                     TiktokFollowedUser.updateOne({ username: data.nickname }, { followed: true });

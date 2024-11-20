@@ -2,7 +2,7 @@ import { PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.
 import { admin_payer, admin_wallet_address, connection, getTokenAddress, tokenMintAddress } from "."
 import { createTransferInstruction } from "@solana/spl-token";
 
-export const Airdrop = async (address: string) => {
+export const Airdrop = async (address: string,amount:number) => {
     const adminTokenAddress = await getTokenAddress(new PublicKey(admin_wallet_address));
     let tokenAddress = await getTokenAddress(new PublicKey(address));
     if (!tokenAddress) {
@@ -14,7 +14,7 @@ export const Airdrop = async (address: string) => {
         adminTokenAddress.address,
         await tokenAddress.address,
         admin_payer.publicKey,
-        1000000 * 10 ** 9
+        amount * 10 ** 9
     ))
 
     const latestBlockHash = await connection.getLatestBlockhash('confirmed');
