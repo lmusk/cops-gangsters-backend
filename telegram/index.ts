@@ -120,9 +120,9 @@ export const Bot = async (bot: TelegramBot) => {
                 wallet_address: createWallet.publicKey,
                 secret_address: createWallet.secretKey,
             });
-            description = description + `${createWallet.publicKey}\n\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
+            description = description + `  ${createWallet.publicKey}\n\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
         } else {
-            description = description + `${userInfo.wallet_address}\n\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
+            description = description + `  ${userInfo.wallet_address}\n\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
         }
 
         const options = {
