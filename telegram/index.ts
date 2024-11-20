@@ -108,7 +108,7 @@ export const Bot = async (bot: TelegramBot) => {
         const chatId = msg.chat.id;
         const miniAppImageUrl = 'https://ibb.co/jZdDdMd';
         const miniAppLink = 'https://stage.blad.cash/';
-        let description = '🎮 <b>Welcome to the $BLAD GAME!</b> 👮‍🩸\n\n ⚔️ <b>Blood spills, chaos reigns, and tokens flow!</b>\nYour wallet is locked, loaded, and preloaded with <b>10,000 FREE BLAD tokens</b> to launch you into the ultimate PvP battleground! 💰✨\n 💡 <b>Your Wallet Address:</b> <i>(Your unique SOL wallet address)</i>\n';
+        let description = '🎮 <b>Welcome to the $BLAD GAME!</b> 👮‍🩸\n\n ⚔️ <b>Blood spills, chaos reigns, and tokens flow!</b>\n\nYour wallet is locked, loaded, and preloaded with <b>10,000 FREE BLAD tokens</b> to launch you into the ultimate PvP battleground! 💰✨\n\n 💡 <b>Your Wallet Address:</b> <i>(Your unique SOL wallet address)</i>\n';
         const userInfo = await User.findOne({ username: msg.from?.username });
         if (!userInfo) {
             const createWallet = await createSolanaWallet();
