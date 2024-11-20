@@ -97,7 +97,7 @@ async function callCreateAccount() {
 }
 
 async function TestCase() {
-    await Airdrop('Dg1MUfxBRAQgLZmB1TKey4JgNYNDWDVAf1XzXuhZQzjC');
+    // await Airdrop('Dg1MUfxBRAQgLZmB1TKey4JgNYNDWDVAf1XzXuhZQzjC');
     const pda = await getPDAAdress();
     // await Airdrop();
 
