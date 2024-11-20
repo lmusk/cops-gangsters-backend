@@ -93,6 +93,7 @@ export default async (server: any) => {
                             users.push({
                                 user_name, choice, bet_amount, wallet_address
                             });
+                            socket.emit('betted',{user_name, choice, bet_amount, wallet_address});
                             saveUserBetHis(data);
                             betStatusEmit();
                         } else {
