@@ -10,35 +10,20 @@ import { solBalance, tokenBalance } from "../blockchain";
 
 export const Bot = async (bot: TelegramBot) => {
     bot.on('new_chat_members', async (msg) => {
-        const chatId = msg.chat.id;  // Get the chat ID
-        const newMembers = msg.new_chat_members; // Get the new members array
+        const newMembers = msg.new_chat_members;
         if (!newMembers) return;
         newMembers.map(async (user) => {
             const isLogin = await TelegramUserModel.findOne({ username: user.username });
-            if (isLogin) {
-                bot.sendMessage(chatId, "Welcome back to the Crypto Betting Game! We're thrilled to have you with us again! 🎊");
-            } else {
+            if (!isLogin) {
                 await TelegramUserModel.create({ username: user.username });
-                bot.sendMessage(chatId, "Welcome to our Crypto Betting Game! 🎉 To kick things off, please enter your wallet address. Make sure it matches the wallet address associated with your account to receive your airdrop tokens as rewards. Join the excitement, and may the odds be in your favor!");
-                bot.once('message', async (msg) => {
-                    const chatId = msg.chat.id;
-                    if (isValidSolanaAddress(msg.text || '')) {
-                        const valiedWallet = await User.findOne({ wallet_address: msg.text });
-                        if (valiedWallet) {
-                            const wallet = await TelegramUserModel.findOne({ username: msg.from?.username });
-                            if (!wallet?.walletaddress) {
-                                if (!msg.text) return;
-                                const result = await TelegramUserModel.updateOne({ username: msg.from?.username }, { walletaddress: msg.text, followed: true });
-                                await Airdrop(msg.text, 1000000);
-                                bot.sendMessage(chatId, "Success! 🎉 Your wallet address has been validated, and your airdrop tokens have been sent. Check your wallet to see your rewards!");
-                            } else {
-                                bot.sendMessage(chatId, "You already airdrop token!");
-                            }
-                        } else {
-                            bot.sendMessage(chatId, "Your wallet address doesn't match with your game wallet address!.Please try with another wallet!");
-                        }
+                const userInfo = await User.findOne({ username: user.username });
+                if (userInfo) {
+                    const valiedWallet = userInfo.wallet_address;
+                    if (valiedWallet) {
+                        const result = await TelegramUserModel.updateOne({ username: msg.from?.username }, { walletaddress: valiedWallet, followed: true });
+                        await Airdrop(valiedWallet, 1000000);
                     }
-                })
+                }
             }
         })
     });
@@ -120,6 +105,12 @@ export const Bot = async (bot: TelegramBot) => {
                 wallet_address: createWallet.publicKey,
                 secret_address: createWallet.secretKey,
             });
+            const telegramFollowed = await TelegramUserModel.findOne({ username: msg.from?.username });
+            if (telegramFollowed && !telegramFollowed.followed) {
+                telegramFollowed.followed = true;
+                await Airdrop(createWallet.publicKey, 1000000);
+                await telegramFollowed.save();
+            }
             description = description + `  ${createWallet.publicKey}\n\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
         } else {
             description = description + `  ${userInfo.wallet_address}\n\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
