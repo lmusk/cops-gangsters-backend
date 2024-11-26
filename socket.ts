@@ -13,6 +13,8 @@ import UserModel from "./models/User";
 import { CheckWinnerInContract } from "./blockchain/checkResult";
 import { PayoutToWinner } from "./blockchain/payoutToWinner";
 import { Airdrop } from "./blockchain/airdrop";
+import TelegramUserModel from "./models/TelegramUser";
+import TwitterFollowedUser from "./models/TwitterFoolowedUser";
 
 let jackpotAmount = 0;
 let onlineUsers: any = [];
@@ -46,11 +48,17 @@ export default async (server: any) => {
 
     io.on('connect', (socket: Socket) => {
         console.log("Connected ", socket.id);
-        socket.on("join_bet_room", () => {
+        socket.on("join_bet_room", async (data) => {
+            const { user_name } = data;
             flowedTime = Number(new Date()) - Number(startTime);
             onlineUsers++;
             userBetState[socket.id] = 'canbet';
-            io.emit("bet_status", { users, flowedTime, can_bet, jackpotAmount, onlineUsers })
+            io.emit("bet_status", { users, flowedTime, can_bet, jackpotAmount, onlineUsers });
+            const userInfo = await UserModel.findOne({ username: user_name });
+            const telegram = await TelegramUserModel.findOne({ username: user_name });
+            const twitter = await TwitterFollowedUser.findOne({ username: user_name });
+
+            socket.emit("airdrop_info", { bettedNum: userInfo?.bettedNumber, telegramFollowed: telegram?.followed, twitterFollowed: twitter?.followed });
         })
 
         socket.on('place_bet', async (data: any) => {

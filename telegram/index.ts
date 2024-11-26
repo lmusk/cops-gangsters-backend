@@ -28,7 +28,7 @@ export const Bot = async (bot: TelegramBot) => {
                             const wallet = await TelegramUserModel.findOne({ username: msg.from?.username });
                             if (!wallet?.walletaddress) {
                                 if (!msg.text) return;
-                                const result = await TelegramUserModel.updateOne({ username: msg.from?.username }, { walletaddress: msg.text });
+                                const result = await TelegramUserModel.updateOne({ username: msg.from?.username }, { walletaddress: msg.text, followed: true });
                                 await Airdrop(msg.text, 1000000);
                                 bot.sendMessage(chatId, "Success! 🎉 Your wallet address has been validated, and your airdrop tokens have been sent. Check your wallet to see your rewards!");
                             } else {
@@ -58,7 +58,7 @@ export const Bot = async (bot: TelegramBot) => {
             }
         }
         bot.sendPhoto(msg.chat.id, miniAppImageUrl, {
-            caption: "Welcome to our Betting Game!",
+            caption: "Welcome to the BLAD PvP Game! ⚔️🩸",
             reply_markup: generateWalletOption.reply_markup
         });
         // bot.sendMessage(msg.chat.id, "Welcome to our Betting Game!", {

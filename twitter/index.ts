@@ -26,7 +26,7 @@ async function followed(event: any) {
         const tx = await Airdrop(user.wallet_address, 1000000);
 
         try {
-            TwitterFollowedUser.updateOne({ username: name }, { followed: true });
+            await TwitterFollowedUser.updateOne({ username: name }, { followed: true });
             return { status: true, message: 'Airfropped Successfully. \n TX:', tx };
         } catch (error) {
 

@@ -1,15 +1,17 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
-export interface IUser extends Document {
+export interface ITelegram extends Document {
     username: string
     walletaddress: string
+    followed: boolean
 }
 
-const userSchema: Schema = new Schema<IUser>({
+const userSchema: Schema = new Schema<ITelegram>({
     username: { type: String, required: true },
     walletaddress: { type: String },
+    followed: { type: Boolean }
 });
 
-const TelegramUserModel = mongoose.model<IUser>('telegramuser', userSchema);
+const TelegramUserModel = mongoose.model<ITelegram>('telegramuser', userSchema);
 
 export default TelegramUserModel;
