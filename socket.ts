@@ -158,12 +158,22 @@ export default async (server: any) => {
         if (gameResult === undefined) {
             gameResult = Math.random() < 0.5 ? false : true;
         }
-        // let gameResult = true;
+        let gangChoice = users.filter((user: any) => user.choice === false).length;
+        let copsChoice = users.filter((user: any) => user.choice === true).length;
+
+        let gasFee = 0.05;
+        if (copsChoice === 0 && gangChoice > 0) {
+            gameResult = false;
+            gasFee = 0;
+        } else if (copsChoice > 0 && gangChoice === 0) {
+            gameResult = true;
+            gasFee = 0;
+        }
         for (let user of users) {
             const userInfo = await UserModel.findOne({ username: user.user_name });
             if (!userInfo) return;
             if (gameResult === user.choice) {
-                let winAmount = gameResult ? roundPool * 0.95 / copsAmount * user.bet_amount : roundPool * 0.95 / gangAmount * user.bet_amount;
+                let winAmount = gameResult ? roundPool * (1 - gasFee) / copsAmount * user.bet_amount : roundPool * (1 - gasFee) / gangAmount * user.bet_amount;
                 if (bigWinuser.amount < winAmount) {
                     bigWinuser.amount = winAmount;
                     bigWinuser.userName = user.user_name;
@@ -173,6 +183,7 @@ export default async (server: any) => {
                 await saveLeaderBoard(user.user_name, user.wallet_address, user.bet_amount, winAmount, userInfo.avatar_url);
             }
         }
+        // let gameResult = true;
 
         io.emit("bet_result", { winner: gameResult ? 1 : 0, bigWinUser: bigWinuser });
 
