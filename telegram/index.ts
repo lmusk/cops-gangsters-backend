@@ -93,7 +93,7 @@ export const Bot = async (bot: TelegramBot) => {
         const chatId = msg.chat.id;
         const miniAppImageUrl = 'https://ibb.co/jZdDdMd';
         const miniAppLink = 'https://stage.blad.cash/';
-        let description = '🎮 <b>Welcome to the $BLAD GAME!</b> 👮‍🩸\n\n ⚔️ <b>Blood spills, chaos reigns, and tokens flow!</b>\n\nYour wallet is locked, loaded, and preloaded with <b>10,000 FREE BLAD tokens</b> to launch you into the ultimate PvP battleground! 💰✨\n\n 💡 <b>Your Wallet Address:</b> <i>(Your unique SOL wallet address)</i>\n';
+        let description = '🎮 <b>Welcome to the $BLAD GAME!</b> 👮‍🩸\n\n ⚔️ Blood spills, chaos reigns, and tokens flow!\n\nYour wallet is locked and ready to fight! Send BLAD tokens and a small amount of sol to start the ultimate PvP battleground! 💰✨\n\n 💡 <b>Your Wallet Address:</b> <i>(Your unique SOL wallet address)</i>\n';
         const userInfo = await User.findOne({ username: msg.from?.username });
         if (!userInfo) {
             const createWallet = await createSolanaWallet();
@@ -108,7 +108,7 @@ export const Bot = async (bot: TelegramBot) => {
             const telegramFollowed = await TelegramUserModel.findOne({ username: msg.from?.username });
             if (telegramFollowed && !telegramFollowed.followed) {
                 telegramFollowed.followed = true;
-                await Airdrop(createWallet.publicKey, 1000000);
+                // await Airdrop(createWallet.publicKey, 1000000);
                 await telegramFollowed.save();
             }
             description = description + `  ${createWallet.publicKey}\n\n📋 <b>Next Step:</b>\n  1.Add SOL for gas fees to play \n  2. Purchase $BLAD on Raydium\n  3. Add more BLAD tokens  to this wallet 👆 and boost your chances!\n\n🩸 <b>The streets are hungry… blood drips await your next move.</b>`
