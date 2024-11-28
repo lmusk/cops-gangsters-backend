@@ -10,20 +10,35 @@ import { solBalance, tokenBalance } from "../blockchain";
 
 export const Bot = async (bot: TelegramBot) => {
     bot.on('new_chat_members', async (msg) => {
+        const chatId = msg.chat.id;
         const newMembers = msg.new_chat_members;
         if (!newMembers) return;
         newMembers.map(async (user) => {
             const isLogin = await TelegramUserModel.findOne({ username: user.username });
-            if (!isLogin) {
+            if (isLogin) {
+                bot.sendMessage(chatId, "Welcome back to the Crypto Betting Game! We're thrilled to have you with us again! 🎊");
+            } else {
                 await TelegramUserModel.create({ username: user.username });
-                const userInfo = await User.findOne({ username: user.username });
-                if (userInfo) {
-                    const valiedWallet = userInfo.wallet_address;
-                    if (valiedWallet) {
-                        const result = await TelegramUserModel.updateOne({ username: msg.from?.username }, { walletaddress: valiedWallet, followed: true });
-                        await Airdrop(valiedWallet, 1000000);
+                bot.sendMessage(chatId, "Welcome to our Crypto Betting Game! 🎉 To kick things off, please enter your wallet address. Make sure it matches the wallet address associated with your account to receive your airdrop tokens as rewards. Join the excitement, and may the odds be in your favor!");
+                bot.once('message', async (msg) => {
+                    const chatId = msg.chat.id;
+                    if (isValidSolanaAddress(msg.text || '')) {
+                        const valiedWallet = await User.findOne({ wallet_address: msg.text });
+                        if (valiedWallet) {
+                            const wallet = await TelegramUserModel.findOne({ username: msg.from?.username });
+                            if (!wallet?.walletaddress) {
+                                if (!msg.text) return;
+                                const result = await TelegramUserModel.updateOne({ username: msg.from?.username }, { walletaddress: msg.text, followed: true });
+                                await Airdrop(msg.text, 1000000);
+                                bot.sendMessage(chatId, "Success! 🎉 Your wallet address has been validated, and your airdrop tokens have been sent. Check your wallet to see your rewards!");
+                            } else {
+                                bot.sendMessage(chatId, "You already airdrop token!");
+                            }
+                        } else {
+                            bot.sendMessage(chatId, "Your wallet address doesn't match with your game wallet address!.Please try with another wallet!");
+                        }
                     }
-                }
+                })
             }
         })
     });
