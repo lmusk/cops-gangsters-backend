@@ -177,6 +177,9 @@ export default async (server: any) => {
                 if (bigWinuser.amount < winAmount) {
                     bigWinuser.amount = winAmount;
                     bigWinuser.userName = user.user_name;
+                }else{
+                    bigWinuser.amount = 0;
+                    bigWinuser.userName = '';
                 }
 
                 await PayoutToWinner(userInfo, winAmount);

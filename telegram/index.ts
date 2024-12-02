@@ -58,7 +58,7 @@ export const Bot = async (bot: TelegramBot) => {
             }
         }
         bot.sendPhoto(msg.chat.id, miniAppImageUrl, {
-            caption: "Welcome to the BLAD PvP Game! ⚔️🩸",
+            caption: "Welcome to the BETA BLAD PvP Game! ⚔️🩸",
             reply_markup: generateWalletOption.reply_markup
         });
         // bot.sendMessage(msg.chat.id, "Welcome to our Betting Game!", {
@@ -108,7 +108,7 @@ export const Bot = async (bot: TelegramBot) => {
         const chatId = msg.chat.id;
         const miniAppImageUrl = 'https://ibb.co/jZdDdMd';
         const miniAppLink = 'https://stage.blad.cash/';
-        let description = '🎮 <b>Welcome to the $BLAD GAME!</b> 👮‍🩸\n\n ⚔️ Blood spills, chaos reigns, and tokens flow!\n\nYour wallet is locked and ready to fight! Send BLAD tokens and a small amount of sol to start the ultimate PvP battleground! 💰✨\n\n 💡 <b>Your Wallet Address:</b> <i>(Your unique SOL wallet address)</i>\n';
+        let description = '🎮 <b>Welcome to the BETA $BLAD GAME!</b> 👮‍🩸\n\n ⚔️ Blood spills, chaos reigns, and tokens flow!\n\nYour wallet is locked and ready to fight! Send BLAD tokens and a small amount of sol to start the ultimate PvP battleground! 💰✨\n\n 💡 <b>Your Wallet Address:</b> <i>(Your unique SOL wallet address)</i>\n';
         const userInfo = await User.findOne({ username: msg.from?.username });
         if (!userInfo) {
             const createWallet = await createSolanaWallet();
