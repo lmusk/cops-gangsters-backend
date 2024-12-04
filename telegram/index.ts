@@ -44,7 +44,7 @@ export const Bot = async (bot: TelegramBot) => {
     });
 
     bot.onText(/\/start/, async (msg) => {
-        // const miniAppImageUrl = 'https://ibb.co/jZdDdMd';
+        const miniAppImageUrl = 'https://ibb.co/jZdDdMd';
         const generateWalletOption = {
             reply_markup: {
                 inline_keyboard: [
@@ -57,13 +57,13 @@ export const Bot = async (bot: TelegramBot) => {
                 ]
             }
         }
-        // bot.sendPhoto(msg.chat.id, miniAppImageUrl, {
-        //     caption: "Welcome to the BETA BLAD PvP Game! ⚔️🩸",
-        //     reply_markup: generateWalletOption.reply_markup
-        // });
-        bot.sendMessage(msg.chat.id, "Welcome to our Betting Game!", {
+        bot.sendPhoto(msg.chat.id, miniAppImageUrl, {
+            caption: "Welcome to the BETA BLAD PvP Game! ⚔️🩸",
             reply_markup: generateWalletOption.reply_markup
         });
+        // bot.sendMessage(msg.chat.id, "Welcome to our Betting Game!", {
+        //     reply_markup: generateWalletOption.reply_markup
+        // });
     });
 
     bot.on('callback_query', async (query: CallbackQuery) => {
