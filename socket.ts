@@ -174,6 +174,9 @@ export default async (server: any) => {
             if (!userInfo) return;
             if (gameResult === user.choice) {
                 let winAmount = gameResult ? roundPool * (1 - gasFee) / copsAmount * user.bet_amount : roundPool * (1 - gasFee) / gangAmount * user.bet_amount;
+                if(gasFee === 0){
+                    jackpotAmount -= user.bet_amount * 2 / 100;
+                }
                 if (bigWinuser.amount < winAmount) {
                     bigWinuser.amount = winAmount;
                     bigWinuser.userName = user.user_name;
