@@ -16,6 +16,7 @@ import { Airdrop } from "./blockchain/airdrop";
 import TelegramUserModel from "./models/TelegramUser";
 import TwitterFollowedUser from "./models/TwitterFoolowedUser";
 
+export let pledgeSockets:any = {};
 let jackpotAmount = 0;
 let onlineUsers: any = [];
 let roundId: number = 0;
@@ -48,6 +49,12 @@ export default async (server: any) => {
 
     io.on('connect', (socket: Socket) => {
         console.log("Connected ", socket.id);
+
+        socket.on("connect_pledge",async(data)=>{
+            console.log("data:",data);
+            pledgeSockets[data.wallet_address] = socket;
+        })
+
         socket.on("join_bet_room", async (data) => {
             const { user_name } = data;
             flowedTime = Number(new Date()) - Number(startTime);
