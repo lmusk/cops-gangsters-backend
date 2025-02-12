@@ -67,7 +67,7 @@ export const Bot = async (bot: TelegramBot) => {
     });
 
     bot.on('callback_query', async (query: CallbackQuery) => {
-        console.log("Callback Query");
+        console.log("Callback Query", query.from?.username);
         if (!query.message) return;
 
         const chatId = query.message.chat.id;
@@ -105,22 +105,23 @@ export const Bot = async (bot: TelegramBot) => {
     });
 
     async function startGame(msg: Message) {
+        console.log(msg);
         const chatId = msg.chat.id;
         const miniAppImageUrl = 'https://ibb.co/jZdDdMd';
         const miniAppLink = 'https://stage.blad.cash/';
         let description = '🎮 <b>Welcome to the BETA $BLAD GAME!</b> 👮‍🩸\n\n ⚔️ Blood spills, chaos reigns, and tokens flow!\n\nYour wallet is locked and ready to fight! Send BLAD tokens and a small amount of sol to start the ultimate PvP battleground! 💰✨\n\n 💡 <b>Your Wallet Address:</b> <i>(Your unique SOL wallet address)</i>\n';
-        const userInfo = await User.findOne({ username: msg.from?.username });
+        const userInfo = await User.findOne({ username: msg.chat?.username });
         if (!userInfo) {
             const createWallet = await createSolanaWallet();
-            if (!msg.from?.username) return bot.sendMessage(chatId, "Please add your username!");
+            if (!msg.chat?.username) return bot.sendMessage(chatId, "Please add your username!");
             await User.create({
-                username: msg.from?.username,
+                username: msg.chat?.username,
                 phone_num: '',
                 email: '',
                 wallet_address: createWallet.publicKey,
                 secret_address: createWallet.secretKey,
             });
-            const telegramFollowed = await TelegramUserModel.findOne({ username: msg.from?.username });
+            const telegramFollowed = await TelegramUserModel.findOne({ username: msg.chat?.username });
             if (telegramFollowed && !telegramFollowed.followed) {
                 telegramFollowed.followed = true;
                 // await Airdrop(createWallet.publicKey, 1000000);
