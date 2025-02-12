@@ -17,7 +17,7 @@ const bot = new TelegramBot(telegramToken, { polling: true });
 Bot(bot);
 
 const app = express();
-app.use(cors());
+app.use(cors({ origin: "*" }));
 
 // Middleware
 app.use(express.json());
