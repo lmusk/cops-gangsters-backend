@@ -73,7 +73,7 @@ export const Bot = async (bot: TelegramBot) => {
         const chatId = query.message.chat.id;
         const data = query.data;
         const user = await User.findOne({ username: query.from?.username });
-
+        console.log(data, 'data');
         switch (data) {
             case 'generate_wallet':
                 await startGame(query.message);
