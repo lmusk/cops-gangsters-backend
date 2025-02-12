@@ -16,7 +16,7 @@ import { Airdrop } from "./blockchain/airdrop";
 import TelegramUserModel from "./models/TelegramUser";
 import TwitterFollowedUser from "./models/TwitterFoolowedUser";
 
-export let pledgeSockets:any = {};
+export let pledgeSockets: any = {};
 let jackpotAmount = 0;
 let onlineUsers: any = [];
 let roundId: number = 0;
@@ -50,8 +50,8 @@ export default async (server: any) => {
     io.on('connect', (socket: Socket) => {
         console.log("Connected ", socket.id);
 
-        socket.on("connect_pledge",async(data)=>{
-            console.log("data:",data);
+        socket.on("connect_pledge", async (data) => {
+            console.log("data:", data);
             pledgeSockets[data.wallet_address] = socket;
         })
 
@@ -161,10 +161,10 @@ export default async (server: any) => {
         startTime = new Date();
         can_bet = false;
         betStatusEmit();
-        let gameResult = await CheckWinnerInContract(roundId);
-        if (gameResult === undefined) {
-            gameResult = Math.random() < 0.5 ? false : true;
-        }
+        // let gameResult = await CheckWinnerInContract(roundId);
+        // if (gameResult === undefined) {
+        let gameResult = Math.random() < 0.5 ? false : true;
+        // }
         let gangChoice = users.filter((user: any) => user.choice === false).length;
         let copsChoice = users.filter((user: any) => user.choice === true).length;
 
@@ -181,13 +181,13 @@ export default async (server: any) => {
             if (!userInfo) return;
             if (gameResult === user.choice) {
                 let winAmount = gameResult ? roundPool * (1 - gasFee) / copsAmount * user.bet_amount : roundPool * (1 - gasFee) / gangAmount * user.bet_amount;
-                if(gasFee === 0){
+                if (gasFee === 0) {
                     jackpotAmount -= user.bet_amount * 2 / 100;
                 }
                 if (bigWinuser.amount < winAmount) {
                     bigWinuser.amount = winAmount;
                     bigWinuser.userName = user.user_name;
-                }else{
+                } else {
                     bigWinuser.amount = 0;
                     bigWinuser.userName = '';
                 }

@@ -67,13 +67,12 @@ export const Bot = async (bot: TelegramBot) => {
     });
 
     bot.on('callback_query', async (query: CallbackQuery) => {
-        console.log("Callback Query", query.from?.username);
+        console.log("Callback Query");
         if (!query.message) return;
 
         const chatId = query.message.chat.id;
         const data = query.data;
         const user = await User.findOne({ username: query.from?.username });
-
         switch (data) {
             case 'generate_wallet':
                 await startGame(query.message);
