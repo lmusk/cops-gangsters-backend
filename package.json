@@ -5,7 +5,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "ts-node index.ts",
-    "generateStakingWallet":"ts-node ./src/utils/index.ts",
+    "generateStakingWallet":"ts-node ./utils/index.ts",
     "dev": "nodemon index.ts"
   },
   "keywords": [],
