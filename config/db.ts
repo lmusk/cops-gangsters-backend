@@ -9,17 +9,12 @@ const connectDB = async () => {
     console.log("MongoDB Connected...");
 
     const existConfigData = await ConfigMdl.findOne({});
-    console.log("existConfigData:", existConfigData);
     if (!existConfigData || existConfigData === null) {
-      console.log("Creating Config");
       await ConfigMdl.create({
         betting_interval: betting_interval,
         delay_interval: delay_interval,
         max_pledge_amount:maxPledgeAmount
       });
-
-      const configData = await ConfigMdl.findOne({});
-      console.log("Config Data:", configData);
     }
   } catch (err: any) {
     console.error(err?.message);

@@ -14,17 +14,24 @@ export function isValidSolanaAddress(address: string) {
   return base58Regex.test(address);
 }
 
-export async function generateStakingWallet() {
+export function converNumberType(value: number) {
+  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+export async function generateStakingWallet(walletAddress: string) {
   console.log("Generating new Staking Wallets...");
   // for (let i = 0; i < 10; i++) {
   const newWallet = await createSolanaWallet();
   await StakingWalletModel.create({
     staking_publicKey: newWallet.publicKey,
     staking_secretKey: newWallet.secretKey,
+    wallet_publicKey: walletAddress
   });
   // }
 
   console.log("Generated Staking wallets Successfully!");
+
+  return { stakingAddress: newWallet.publicKey }
 }
 
-generateStakingWallet();
+// generateStakingWallet();

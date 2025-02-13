@@ -7,6 +7,7 @@ import { Airdrop } from "../blockchain/airdrop";
 import { createSolanaWallet } from "../blockchain/createWallet";
 import { Withdraw } from "../blockchain/withdraw";
 import { solBalance, tokenBalance } from "../blockchain";
+import { getChatId, updateChatId } from "../config/config";
 
 export const Bot = async (bot: TelegramBot) => {
     bot.on('new_chat_members', async (msg) => {
@@ -42,6 +43,14 @@ export const Bot = async (bot: TelegramBot) => {
             }
         })
     });
+
+    bot.onText(/\/chat_id/, async (msg) => {
+        const mychatId = msg.chat.id;
+        console.log(getChatId());
+        updateChatId(mychatId);
+        console.log(getChatId());
+    })
+
 
     bot.onText(/\/start/, async (msg) => {
         const miniAppImageUrl = 'https://ibb.co/jZdDdMd';

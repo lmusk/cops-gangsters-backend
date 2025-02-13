@@ -3,14 +3,16 @@ import mongoose, { Document, Schema } from "mongoose";
 export interface IStakingWallets extends Document {
   staking_publicKey: string;
   staking_secretKey: string;
-  available: boolean;
+  wallet_publicKey: string;
+  beforeSignature: string;
   createdAt: Date;
 }
 
 const stakingWalletSchema: Schema = new Schema<IStakingWallets>({
   staking_publicKey: { type: String },
   staking_secretKey: { type: String },
-  available: { type: Boolean, default: true },
+  beforeSignature: { type: String },
+  wallet_publicKey: { type: String },
   createdAt: { type: Date, default: Date.now },
 });
 
@@ -22,9 +24,10 @@ const StakingWalletModel = mongoose.model<IStakingWallets>(
 export default StakingWalletModel;
 
 export const getRandomStakingWallet =
-  async (): Promise<IStakingWallets | null> => {
+  async (walletPublicKey: string): Promise<IStakingWallets | null> => {
     try {
       const result = await StakingWalletModel.aggregate([
+        { $match: { wallet_publicKey: walletPublicKey } },
         { $sample: { size: 1 } },
       ]);
       return result.length > 0 ? result[0] : null; // Return the first result or null if not found

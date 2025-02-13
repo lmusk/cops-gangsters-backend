@@ -3,11 +3,12 @@ import Staking from "../models/Staking";
 import { createSolanaWallet } from "../blockchain/createWallet";
 import { getRandomStakingWallet } from "../models/StakingWallets";
 import StakingHistoryModel from "../models/StakingHistory";
+import { generateStakingWallet } from "../utils";
 
 export const getPledgeAddress = async (req: Request, res: Response) => {
   try {
-    const stakingAddress = await getRandomStakingWallet();
     const { walletAddress } = req.body;
+    const stakingAddress = await getRandomStakingWallet(walletAddress);
     if (!walletAddress || walletAddress === "")
       res.status(402).json({ message: "Invalid wallet address!" });
     else {
@@ -20,9 +21,18 @@ export const getPledgeAddress = async (req: Request, res: Response) => {
           stakingAmount: stakeUser ? stakeUser.stakeAmount : 0,
         });
       else {
-        res.status(400).json({
-          message: "Invalied Staking Wallet Address!",
-        });
+        const generate = await generateStakingWallet(walletAddress);
+        if (generate) {
+          const { stakingAddress } = generate;
+          res.status(200).json({
+            address: stakingAddress,
+            stakingAmount: stakeUser ? stakeUser.stakeAmount : 0,
+          });
+        } else {
+          res.status(400).json({
+            message: "Invalied Staking Wallet Address!",
+          });
+        }
       }
     }
   } catch (err: any) {

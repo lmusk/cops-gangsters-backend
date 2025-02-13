@@ -1,116 +1,113 @@
 import { PublicKey } from "@solana/web3.js";
+import TelegramBot from "node-telegram-bot-api";
 import { admin_wallet_address, connection, getTokenAddress } from ".";
 import StakingHistoryModel from "../models/StakingHistory";
 import StakingModel from "../models/Staking";
 import StakingWalletModel from "../models/StakingWallets";
 import ConfigModel from "../models/Config";
-import { generateStakingWallet } from "../utils";
+import { converNumberType, generateStakingWallet } from "../utils";
 import { pledgeSockets } from "../socket";
+import { getChatId } from "../config/config";
 
-export const HandleDeposit = async () => {
+export const HandleDeposit = async (bot: TelegramBot) => {
   try {
-    const stakingWallets = await StakingWalletModel.find({ available: true });
+    const stakingWallets = await StakingWalletModel.find();
     for (const wallet of stakingWallets) {
       const tokenAccountAddress = await getTokenAddress(
         new PublicKey(wallet.staking_publicKey)
-      );
-
-      const signatures = await connection.getSignaturesForAddress(
-        tokenAccountAddress.address
-      );
-      let beforeSignature = signatures[signatures.length - 1].signature;
-      const handleTransactions = async () => {
-        const signatures = await connection.getSignaturesForAddress(
+      )
+      let signatures: any;
+      // let beforeSignature: any;
+      if (!wallet.beforeSignature) {
+        signatures = await connection.getSignaturesForAddress(
+          tokenAccountAddress.address
+        );
+      } else {
+        signatures = await connection.getSignaturesForAddress(
           tokenAccountAddress.address,
           {
-            until: beforeSignature,
+            until: wallet.beforeSignature
           }
         );
-        if (signatures.length > 0) {
-          signatures.map(async (signature) => {
-            const transaction = await connection.getParsedTransaction(
-              signature.signature
-            );
-            if (
-              transaction &&
-              transaction.meta &&
-              transaction.meta.preTokenBalances
-            ) {
-              const involvedTokenTransfer =
-                transaction.transaction.message.instructions.some(
-                  (instruction: any) => {
-                    return (
-                      instruction.parsed &&
-                      instruction.parsed.info &&
-                      instruction.parsed.info.destination ===
-                        tokenAccountAddress.address.toBase58()
-                    );
-                  }
-                );
+      }
 
-              if (involvedTokenTransfer) {
-                transaction.transaction.message.instructions.forEach(
-                  async (instruction: any) => {
-                    if (instruction.parsed && instruction.parsed.info) {
-                      const sendAmount =
-                        instruction.parsed.info.tokenAmount.uiAmount || 0;
-                      const senderAddress =
-                        instruction.parsed.info.multisigAuthority;
-                      // const senderAddress = (transaction.transaction.message.accountKeys[senderIndex]);
-                      console.log(
-                        "Sender Address:",
-                        senderAddress,
-                        "Send Amount:",
-                        sendAmount
-                      );
-                      await StakingHistoryModel.create({
+      if (signatures.length > 0) {
+        signatures.map(async (signature: any) => {
+          const transaction = await connection.getParsedTransaction(
+            signature.signature
+          );
+
+          if (transaction && transaction.meta && transaction.meta.preTokenBalances) {
+            const involvedTokenTransfer = transaction.transaction.message.instructions.some(
+              (instruction: any) => {
+                return (
+                  instruction.parsed &&
+                  instruction.parsed.info &&
+                  instruction.parsed.info.destination ===
+                  tokenAccountAddress.address.toBase58()
+                )
+              }
+            )
+            if (involvedTokenTransfer) {
+              transaction.transaction.message.instructions.forEach(async (instruction: any) => {
+                if (instruction.parsed && instruction.parsed.info) {
+                  const sendAmount =
+                    instruction.parsed.info.tokenAmount?.uiAmount || 0;
+                  const senderAddress =
+                    instruction.parsed.info.multisigAuthority;
+                  if (sendAmount > 0 && senderAddress) {
+
+                    console.log("sendAmount:", sendAmount, "senderAddress:", senderAddress);
+                    await StakingHistoryModel.create({
+                      wallet_address: senderAddress,
+                      stakeAmount: sendAmount,
+                    });
+                    const user = await StakingModel.findOne({
+                      wallet_address: senderAddress,
+                    });
+                    if (!user) {
+                      await StakingModel.create({
                         wallet_address: senderAddress,
                         stakeAmount: sendAmount,
                       });
-                      const user = await StakingModel.findOne({
-                        wallet_address: senderAddress,
+                    } else {
+                      await StakingModel.updateOne({
+                        stakeAmount: user.stakeAmount + sendAmount,
                       });
-                      if (!user) {
-                        await StakingModel.create({
-                          wallet_address: senderAddress,
-                          stakeAmount: sendAmount,
-                        });
-                      } else {
-                        await StakingModel.updateOne({
-                          stakeAmount: user.stakeAmount + sendAmount,
-                        });
-                      }
-                      const config = await ConfigModel.findOne({});
-                      if (
-                        tokenAccountAddress + sendAmount >
-                        (config ? config.max_pledge_amount : 100000000)
-                      ) {
-                        await StakingWalletModel.updateOne(
-                          { staking_publicKey: wallet.staking_publicKey },
-                          { available: false }
-                        );
-                        await generateStakingWallet();
-                      }
-                      if (pledgeSockets[senderAddress])
-                        pledgeSockets[senderAddress].emit("deposit", {
-                          stakeAmount: user
-                            ? user.stakeAmount + sendAmount
-                            : 0 + sendAmount,
-                        });
                     }
+
+                    if (pledgeSockets[senderAddress]) {
+                      pledgeSockets[senderAddress].emit("deposit", {
+                        stakeAmount: user
+                          ? user.stakeAmount + sendAmount
+                          : 0 + sendAmount,
+                      });
+                      const botMessage = '<b>New Pledge Alert!</b>\n' +
+                        `Wallet ${senderAddress.slice(0, 5)}...${senderAddress.slice(-4)} just dropped ${converNumberType(sendAmount)} BLAD tokens on the block!💰\n\n` +
+                        '<i>Pledge Bar:</i> <code>72%</code> Locked & Loaded 📈\n' +
+                        '<i>BLAD Syndicate:</i> 148 Deep 🏴\n' +
+                        '<i>Total Holders:</i> 2,357 Strong 📊\n\n' +
+                        '💎 Pledgers Play in a Different League. 💎\n' +
+                        'Holders stack, but pledgers fuel the fire.\n\n' +
+                        `🔗 <a href="https://app.blad.cash/">Track Wallet | Pledge Now</a>\n\n` +
+                        'We’re not here to hold – we’re here to build. Let’s hit 100% and set it ablaze! 🔥';
+
+                      bot.sendMessage(getChatId(), botMessage, {
+                        parse_mode: 'HTML'
+                      });
+                    }
+                    await StakingWalletModel.updateOne({ staking_publicKey: wallet.staking_publicKey }, { beforeSignature: signatures[0].signature })
                   }
-                );
-              }
+                }
+              })
             }
-          });
-          beforeSignature = signatures[0].signature;
-        }
-        setTimeout(() => {
-          handleTransactions();
-        }, 20000);
-      };
-      handleTransactions();
+          }
+        })
+      }
     }
+    setTimeout(() => {
+      HandleDeposit(bot);
+    }, 20000);
   } catch (error) {
     console.log(error);
   }
