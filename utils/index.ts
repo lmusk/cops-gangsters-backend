@@ -27,4 +27,4 @@ export async function generateStakingWallet() {
   console.log("Generated Staking wallets Successfully!");
 }
 
-// generateStakingWallet();
+generateStakingWallet();
