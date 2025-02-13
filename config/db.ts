@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { betting_interval, delay_interval } from "./config";
+import { betting_interval, delay_interval,maxPledgeAmount } from "./config";
 import ConfigMdl from "../models/Config";
 
 const connectDB = async () => {
@@ -15,6 +15,7 @@ const connectDB = async () => {
       await ConfigMdl.create({
         betting_interval: betting_interval,
         delay_interval: delay_interval,
+        max_pledge_amount:maxPledgeAmount
       });
 
       const configData = await ConfigMdl.findOne({});
