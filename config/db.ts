@@ -21,7 +21,7 @@ const connectDB = async () => {
       console.log("Config Data:", configData);
     }
   } catch (err: any) {
-    // console.error(err?.message);
+    console.error(err?.message);
     // process.exit(1);
   }
 };
