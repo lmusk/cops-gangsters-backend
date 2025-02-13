@@ -10,7 +10,8 @@ const connectDB = async () => {
 
     const existConfigData = await ConfigMdl.findOne({});
     console.log("existConfigData:", existConfigData);
-    if (!existConfigData) {
+    if (!existConfigData || existConfigData === null) {
+      console.log("Creating Config");
       await ConfigMdl.create({
         betting_interval: betting_interval,
         delay_interval: delay_interval,
