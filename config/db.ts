@@ -15,6 +15,9 @@ const connectDB = async () => {
         betting_interval: betting_interval,
         delay_interval: delay_interval,
       });
+
+      const configData = await ConfigMdl.findOne({});
+      console.log("Config Data:", configData);
     }
   } catch (err: any) {
     // console.error(err?.message);
