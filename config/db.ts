@@ -9,7 +9,7 @@ const connectDB = async () => {
     console.log("MongoDB Connected...");
 
     const existConfigData = await ConfigMdl.findOne({});
-
+    console.log("existConfigData:", existConfigData);
     if (!existConfigData) {
       await ConfigMdl.create({
         betting_interval: betting_interval,
