@@ -1,6 +1,6 @@
 import { PublicKey } from "@solana/web3.js";
 import TelegramBot from "node-telegram-bot-api";
-import { admin_wallet_address, connection, getTokenAddress } from ".";
+import { admin_wallet_address, connection, getTokenAccounts, getTokenAddress } from ".";
 import StakingHistoryModel from "../models/StakingHistory";
 import StakingModel from "../models/Staking";
 import StakingWalletModel from "../models/StakingWallets";
@@ -8,6 +8,7 @@ import ConfigModel from "../models/Config";
 import { converNumberType, generateStakingWallet } from "../utils";
 import { pledgeSockets } from "../socket";
 import { getChatId } from "../config/config";
+import StakingAmountModel from "../models/StakingAmount";
 
 export const HandleDeposit = async (bot: TelegramBot) => {
   try {
@@ -76,17 +77,24 @@ export const HandleDeposit = async (bot: TelegramBot) => {
                       });
                     }
 
+                    const stakeAmounts = await StakingAmountModel.findOne({});
+
+                    if (stakeAmounts) {
+                      await StakingAmountModel.updateOne({ _id: stakeAmounts._id }, { stakeAmount: stakeAmounts.stakeAmount + sendAmount });
+                    }
+
                     if (pledgeSockets[senderAddress]) {
                       pledgeSockets[senderAddress].emit("deposit", {
                         stakeAmount: user
                           ? user.stakeAmount + sendAmount
                           : 0 + sendAmount,
                       });
+                      const tokenHolders = await getTokenAccounts();
                       const botMessage = '<b>New Pledge Alert!</b>\n' +
                         `Wallet ${senderAddress.slice(0, 5)}...${senderAddress.slice(-4)} just dropped ${converNumberType(sendAmount)} BLAD tokens on the block!💰\n\n` +
-                        '<i>Pledge Bar:</i> <code>72%</code> Locked & Loaded 📈\n' +
+                        `<i>Pledge Bar:</i> <code>${(Number(stakeAmounts?.stakeAmount) / Number(stakeAmounts?.defaultStakingAmount)).toFixed(2)}%</code> Locked & Loaded 📈\n` +
                         '<i>BLAD Syndicate:</i> 148 Deep 🏴\n' +
-                        '<i>Total Holders:</i> 2,357 Strong 📊\n\n' +
+                        `<i>Total Holders:</i> ${tokenHolders} Strong 📊\n\n` +
                         '💎 Pledgers Play in a Different League. 💎\n' +
                         'Holders stack, but pledgers fuel the fire.\n\n' +
                         `🔗 <a href="https://app.blad.cash/">Track Wallet | Pledge Now</a>\n\n` +

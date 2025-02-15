@@ -11,6 +11,7 @@ import { Bot } from "./telegram";
 import { Tiktok } from "./tiktok";
 import { HandleDeposit } from "./blockchain/handleDeposit";
 import { ManageStakingWallet } from "./blockchain/manageStakingWallet";
+import { getTokenAccounts } from "./blockchain";
 
 dotenv.config();
 const telegramToken = process.env.TELEGRAM_TOKEN || "";
@@ -44,7 +45,7 @@ const startServer = async () => {
   cron.schedule('*/20 * * * * *', () => {
     ManageStakingWallet();
   })
-    // ManageStakingWallet();
+  // ManageStakingWallet();
 };
 
 startServer();

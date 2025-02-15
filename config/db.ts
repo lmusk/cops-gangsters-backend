@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
-import { betting_interval, delay_interval,maxPledgeAmount } from "./config";
+import { betting_interval, delay_interval, maxPledgeAmount } from "./config";
 import ConfigMdl from "../models/Config";
+import StakingAmountModel from "../models/StakingAmount";
 
 const connectDB = async () => {
   try {
@@ -13,8 +14,16 @@ const connectDB = async () => {
       await ConfigMdl.create({
         betting_interval: betting_interval,
         delay_interval: delay_interval,
-        max_pledge_amount:maxPledgeAmount
+        max_pledge_amount: maxPledgeAmount
       });
+    }
+
+    const stakingData = await StakingAmountModel.findOne({});
+    if (!stakingData || stakingData === null) {
+      await StakingAmountModel.create({
+        defaultStakingAmount: maxPledgeAmount,
+        stakeAmount: 0
+      })
     }
   } catch (err: any) {
     console.error(err?.message);

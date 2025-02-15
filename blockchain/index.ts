@@ -35,6 +35,15 @@ export const getTokenAddress = async (address: PublicKey) => {
     return tokenAddress;
 }
 
+export const getTokenAccounts = async () => {
+    const wallet = new PublicKey(admin_wallet_address);
+    const tokenAccounts = await connection.getTokenAccountsByOwner(wallet, {
+        programId: TOKEN_PROGRAM_ID
+    });
+
+    return tokenAccounts.value.length;
+}
+
 export const getAdminTokenAccountAddress = async () => {
     const adminTokenAccountAddress = await getAssociatedTokenAddress(tokenMintAddress, creator);
     return adminTokenAccountAddress;
